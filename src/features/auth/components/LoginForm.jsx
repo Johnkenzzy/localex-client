@@ -1,39 +1,182 @@
-// features/auth/components/LoginForm.jsx
-import { useState } from 'react';
+import { useState, useEffect } from "react";
+import { useLocation } from "react-router-dom";
+import { useAuth } from "../hooks/useAuth";
 
-export default function LoginForm({ onLogin }) {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+export default function Login() {
+  const { handleLogin, handleGoogleLogin } = useAuth();
+  const location = useLocation();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
+  const [error, setError] = useState("");
 
-  const handleSubmit = async (e) => {
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const err = params.get("error");
+    if (err) {
+      setError(err);
+    }
+  }, [location.search]);
+
+  const onSubmit = async (e) => {
     e.preventDefault();
-    await onLogin(email, password);
+    setError("");
+    setLoading(true);
+    try {
+      await handleLogin(email, password);
+      window.location.href = "/dashboard";
+    } catch (err) {
+      setError(err.response?.data?.message || "Login failed");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const onGoogleLogin = async () => {
+    if (googleLoading) return;
+    setError("");
+    setGoogleLoading(true);
+    try {
+      await handleGoogleLogin();
+    } catch (err) {
+      setError(err.response?.data?.message || "Google login failed");
+    } finally {
+      setGoogleLoading(false);
+    }
   };
 
   return (
-    <form onSubmit={handleSubmit} className="max-w-sm mx-auto space-y-4">
-      <input
-        type="email"
-        className="w-full p-2 border rounded"
-        placeholder="Email"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        required
-      />
-      <input
-        type="password"
-        className="w-full p-2 border rounded"
-        placeholder="Password"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-        required
-      />
-      <button
-        type="submit"
-        className="w-full bg-blue-500 text-white p-2 rounded hover:bg-blue-600"
+    <div className="flex items-center justify-center min-h-screen bg-bg text-text p-4">
+      <form
+        onSubmit={onSubmit}
+        className="card w-full max-w-md p-6 sm:p-8 rounded-2xl shadow-md"
       >
-        Login
-      </button>
-    </form>
+        <h2 className="text-2xl font-bold text-center text-text">
+          Welcome Back 👋
+        </h2>
+        <p className="text-muted text-center mb-6">Login to continue</p>
+
+        {error && (
+          <div className="bg-error-bg text-error-text p-3 rounded-lg mb-4 text-sm">
+            {error}
+          </div>
+        )}
+
+        {/* Email */}
+        <div className="mb-4">
+          <label className="block font-medium mb-1 text-text">Email</label>
+          <input
+            type="email"
+            placeholder="you@example.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            className="input w-full border border-border bg-bg text-text"
+          />
+        </div>
+
+        {/* Password */}
+        <div className="mb-4">
+          <label className="block font-medium mb-1 text-text">Password</label>
+          <div className="relative">
+            <input
+              type={showPassword ? "text" : "password"}
+              placeholder="••••••••"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              className="input w-full border border-border bg-bg text-text pr-10"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              className="absolute inset-y-0 right-3 flex items-center text-muted hover:text-text"
+            >
+              {showPassword ? "🙈" : "👁️"}
+            </button>
+          </div>
+        </div>
+
+        {/* Submit */}
+        <button
+          type="submit"
+          disabled={loading}
+          className={`btn w-full py-3 rounded-lg font-semibold text-white transition ${
+            loading ? "btn-disabled" : "bg-brand hover:bg-brand-dark"
+          }`}
+        >
+          {loading ? "Logging in..." : "Login"}
+        </button>
+
+        {/* Divider */}
+        <div className="flex items-center my-6 gap-2">
+          <div className="flex-grow border-t border-gray-300"></div>
+          <span className="px-2 text-gray-500 text-sm">or</span>
+          <div className="flex-grow border-t border-gray-300"></div>
+        </div>
+
+        {/* Google Login */}
+        <button
+          type="button"
+          onClick={onGoogleLogin}
+          disabled={googleLoading}
+          className={`btn w-full flex items-center justify-center gap-2 ${
+            googleLoading
+              ? "btn-disabled bg-surface text-muted"
+              : "btn-outline bg-bg hover:bg-surface text-text border border-border"
+          }`}
+        >
+          {googleLoading ? (
+            <span className="flex items-center gap-2 text-muted">
+              <svg
+                className="animate-spin h-5 w-5 text-muted"
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+              >
+                <circle
+                  className="opacity-25"
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  strokeWidth="4"
+                />
+                <path
+                  className="opacity-75"
+                  fill="currentColor"
+                  d="M4 12a8 8 0 018-8v8z"
+                />
+              </svg>
+              Connecting...
+            </span>
+          ) : (
+            <>
+              <img
+                src="https://www.svgrepo.com/show/475656/google-color.svg"
+                alt="Google"
+                className="w-5 h-5 mr-2"
+              />
+              <span className="font-medium">Continue with Google</span>
+            </>
+          )}
+        </button>
+
+        {/* Links */}
+        <div className="flex flex-col sm:flex-row justify-between mt-4 text-sm gap-2 sm:gap-0">
+          <a
+            href="/forgot-password"
+            className="text-brand hover:text-brand-dark"
+          >
+            Forgot Password?
+          </a>
+          <a href="/register" className="text-brand hover:text-brand-dark">
+            Create Account
+          </a>
+        </div>
+      </form>
+    </div>
   );
 }
