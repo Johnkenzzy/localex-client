@@ -5,8 +5,8 @@ export default function LoginPage() {
   const { handleLogin } = useAuth();
 
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-bold text-center mb-6">Login</h1>
+    <div className="p-4">
+      {/* <h1 className="text-2xl font-bold text-center mb-6">Login</h1> */}
       <LoginForm onLogin={handleLogin} />
     </div>
   );
