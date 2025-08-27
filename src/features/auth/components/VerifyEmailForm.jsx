@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
-import { useAuth } from "../hooks/useAuth";
+import { useAuthContext } from "../hooks/useAuth";
 
 export default function VerifyEmailForm() {
-  const { handleVerifyEmail, handleResendVerification } = useAuth();
+  const { handleVerifyEmail, handleResendVerification } = useAuthContext();
   const [code, setCode] = useState("");
   const [loading, setLoading] = useState(false);
   const [resending, setResending] = useState(false);

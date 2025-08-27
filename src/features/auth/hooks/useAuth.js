@@ -1,4 +1,8 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, createContext, useContext } from "react";
+import { useNavigate } from "react-router-dom";
+
+export const AuthContext = createContext(null);
+
 import {
   login,
   registerUser,
@@ -8,11 +12,15 @@ import {
   verifyEmail,
   resendVerification,
   initAuth,
+  initiateResetPassword,
+  verifyResetToken,
+  resetPassword,
 } from "../api";
 
 const USER_KEY = "authUser";
 
 export const useAuth = () => {
+  // Restore user on mount
   const [user, setUser] = useState(() => {
     try {
       const saved = localStorage.getItem(USER_KEY);
@@ -24,9 +32,15 @@ export const useAuth = () => {
     }
   });
   const [loading, setLoading] = useState(true);
+  const navigate = useNavigate();
 
   useEffect(() => {
     initAuth(); // restore token from localStorage
+
+    if (user) {
+      setLoading(false);
+      return; // no need to fetch again
+    }
 
     const fetchUser = async () => {
       try {
@@ -41,8 +55,9 @@ export const useAuth = () => {
       }
     };
     fetchUser();
-  }, []);
+  }, [user]);
 
+  // --- Auth methods ---
   const handleLogin = async (email, password) => {
     const data = await login(email, password);
     setUser(data.user);
@@ -61,6 +76,13 @@ export const useAuth = () => {
     await googleLogin();
   };
 
+  const handleLogout = async () => {
+    await logout();
+    setUser(null);
+    localStorage.removeItem(USER_KEY);
+    navigate("/login", { replace: true });
+  };
+
   // --- Email verification methods ---
   const handleVerifyEmail = async (token) => {
     const data = await verifyEmail(token);
@@ -76,10 +98,17 @@ export const useAuth = () => {
     return data;
   };
 
-  const handleLogout = async () => {
-    await logout();
-    setUser(null);
-    localStorage.removeItem(USER_KEY);
+  // --- Password reset flow ---
+  const handleInitiateResetPassword = async (email) => {
+    return await initiateResetPassword(email);
+  };
+
+  const handleVerifyResetToken = async (email, token) => {
+    return await verifyResetToken(email, token);
+  };
+
+  const handleResetPassword = async (email, newPassword) => {
+    return await resetPassword(email, newPassword);
   };
 
   return {
@@ -89,8 +118,15 @@ export const useAuth = () => {
     handleLogin,
     handleRegister,
     handleGoogleLogin,
+    handleLogout,
     handleVerifyEmail,
     handleResendVerification,
-    handleLogout,
+    handleInitiateResetPassword,
+    handleVerifyResetToken,
+    handleResetPassword,
   };
+};
+
+export const useAuthContext = () => {
+  return useContext(AuthContext);
 };

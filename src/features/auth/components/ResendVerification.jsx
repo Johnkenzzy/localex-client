@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { useAuth } from "../hooks/useAuth";
+import { useAuthContext } from "../hooks/useAuth";
 
 export default function ResendVerificationForm() {
-  const { handleResendVerification } = useAuth();
+  const { handleResendVerification } = useAuthContext();
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");

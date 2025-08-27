@@ -1,9 +1,9 @@
 import { useState, useEffect } from "react";
-import { useLocation } from "react-router-dom";
-import { useAuth } from "../hooks/useAuth";
+import { useLocation, useNavigate } from "react-router-dom";
+import { useAuthContext } from "../hooks/useAuth";
 
 export default function Login() {
-  const { handleLogin, handleGoogleLogin } = useAuth();
+  const { handleLogin, handleGoogleLogin } = useAuthContext();
   const location = useLocation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -11,6 +11,7 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState("");
+  const navigate = useNavigate();
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);
@@ -26,7 +27,7 @@ export default function Login() {
     setLoading(true);
     try {
       await handleLogin(email, password);
-      window.location.href = "/dashboard";
+      navigate("/dashboard", { replace: true });
     } catch (err) {
       setError(err.response?.data?.message || "Login failed");
     } finally {
