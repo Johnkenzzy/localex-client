@@ -1,8 +1,8 @@
-import { useAuth } from "../hooks/useAuth";
+import { useAuthContext } from "../hooks/useAuth";
 import VerifyEmailForm from "../components/VerifyEmailForm";
 
 export default function RegisterPage() {
-  const { handleVerifyEmail } = useAuth();
+  const { handleVerifyEmail } = useAuthContext();
 
   return (
     <div className="p-6">

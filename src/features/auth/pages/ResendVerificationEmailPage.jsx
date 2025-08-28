@@ -1,8 +1,8 @@
-import { useAuth } from "../hooks/useAuth";
+import { useAuthContext } from "../hooks/useAuth";
 import ResendVerificationForm from "../components/ResendVerification";
 
 export default function ResendVerificationPage() {
-  const { handleResendVerification } = useAuth();
+  const { handleResendVerification } = useAuthContext();
 
   return (
     <div className="p-6">

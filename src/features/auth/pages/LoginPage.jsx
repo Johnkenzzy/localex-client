@@ -1,8 +1,8 @@
-import { useAuth } from '../hooks/useAuth';
+import { useAuthContext } from '../hooks/useAuth';
 import LoginForm from '../components/LoginForm';
 
 export default function LoginPage() {
-  const { handleLogin } = useAuth();
+  const { handleLogin } = useAuthContext();
 
   return (
     <div className="p-4">

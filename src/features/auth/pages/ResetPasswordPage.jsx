@@ -1,8 +1,8 @@
-import { useAuth } from "../hooks/useAuth";
+import { useAuthContext } from "../hooks/useAuth";
 import ResetPasswordForm from "../components/ResetPasswordForm";
 
 export default function ResetPasswordPage() {
-  const { handleResetPassword } = useAuth();
+  const { handleResetPassword } = useAuthContext();
 
   return (
     <div className="p-6">

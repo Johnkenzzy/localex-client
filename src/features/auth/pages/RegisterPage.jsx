@@ -1,9 +1,9 @@
 // features/auth/pages/RegisterPage.jsx
-import { useAuth } from "../hooks/useAuth";
+import { useAuthContext } from "../hooks/useAuth";
 import RegisterForm from "../components/RegisterForm";
 
 export default function RegisterPage() {
-  const { handleRegister } = useAuth();
+  const { handleRegister } = useAuthContext();
 
   return (
     <div className="p-6">
