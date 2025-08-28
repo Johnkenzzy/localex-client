@@ -1,8 +1,8 @@
-import { useAuth } from "../hooks/useAuth";
+import { useAuthContext } from "../hooks/useAuth";
 import VerifyResetTokenForm from "../components/VerifyResetTokenForm";
 
 export default function VerifyResetTokenPage() {
-  const { handleVerifyResetToken } = useAuth();
+  const { handleVerifyResetToken } = useAuthContext();
 
   return (
     <div className="p-6">
