@@ -53,7 +53,7 @@ export const resendVerification = async (email) => {
 
 // Google SSO
 export const googleLogin = async () => {
-  window.location.href = `${import.meta.env.VITE_API_URL}/auth/google`;
+  window.location.href = `${import.meta.env.VITE_API_BASE_URL}/auth/google`;
 };
 
 // Get current user
