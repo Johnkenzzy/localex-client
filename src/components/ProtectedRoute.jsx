@@ -7,6 +7,7 @@ export default function ProtectedRoute({ children }) {
 
   if (loading) return <div>Loading...</div>;
   if (!user) return <Navigate to="/login" />;
+  if (!localStorage.getItem('accessToken')) return <Navigate to="/login" />;
 
   return children;
 }

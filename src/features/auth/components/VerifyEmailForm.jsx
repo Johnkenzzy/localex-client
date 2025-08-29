@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { useAuthContext } from "../hooks/useAuth";
 
 export default function VerifyEmailForm() {
@@ -9,7 +10,7 @@ export default function VerifyEmailForm() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [email, setEmail] = useState("");
-  
+  const navigate = useNavigate();
 
   useEffect(() => {
     const savedEmail = localStorage.getItem("pendingEmail");
@@ -26,7 +27,8 @@ export default function VerifyEmailForm() {
       await handleVerifyEmail(code);
       setSuccess("Your email has been verified 🎉 Redirecting...");
       setEmail("");
-      setTimeout(() => (window.location.href = "/login"), 1500);
+      setTimeout(() => navigate("/login", { replace: true }), 1500);
+      // setTimeout(() => (window.location.href = "/login"), 1500);
     } catch (err) {
       setError(err.response?.data?.message || "Verification failed");
     } finally {
@@ -39,7 +41,8 @@ export default function VerifyEmailForm() {
     setError("");
     setSuccess("");
     if (!email) {
-      window.location.href = "/resend-verification";
+      setTimeout(() => navigate("/resend-verification", { replace: true }), 1500);
+      // window.location.href = "/resend-verification";
       return; 
     }
     setResending(true);

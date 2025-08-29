@@ -1,6 +1,7 @@
 import API from "../../api/axios";
 
 const TOKEN_KEY = "accessToken";
+const USER_KEY = "authUser";
 
 // Helper: set token in headers + localStorage
 const setToken = (token) => {
@@ -11,8 +12,9 @@ const setToken = (token) => {
 };
 
 // Helper: clear token
-const clearToken = () => {
+export const clearToken = () => {
   localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(USER_KEY);
   delete API.defaults.headers.common["Authorization"];
 };
 
@@ -99,9 +101,8 @@ export const logout = async () => {
     const { data } = await API.get("/auth/logout");
     clearToken();
     return data;
-  } catch (err) {
+  } catch {
     clearToken(); // local cleanup even if backend fails
-    throw err;
   }
 };
 

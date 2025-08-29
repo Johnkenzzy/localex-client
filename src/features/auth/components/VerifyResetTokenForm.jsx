@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { useAuthContext } from "../hooks/useAuth";
 
 export default function VerifyResetTokenForm() {
@@ -8,6 +9,7 @@ export default function VerifyResetTokenForm() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const navigate = useNavigate();
 
   useEffect(() => {
     const savedEmail = localStorage.getItem("resetEmail");
@@ -23,7 +25,8 @@ export default function VerifyResetTokenForm() {
     try {
       await handleVerifyResetToken(email, token);
       setSuccess("Token verified ✅ Redirecting...");
-      setTimeout(() => (window.location.href = "/reset-password"), 1500);
+      setTimeout(() => navigate("/reset-password", { replace: true }), 1500);
+      // setTimeout(() => (window.location.href = "/reset-password"), 1500);
     } catch (err) {
       setError(err.response?.data?.message || "Invalid token");
     } finally {

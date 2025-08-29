@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useAuthContext } from "../hooks/useAuth";
 
 export default function ResendVerificationForm() {
@@ -7,6 +8,7 @@ export default function ResendVerificationForm() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const navigate = useNavigate();
 
   const onSubmit = async (e) => {
     e.preventDefault();
@@ -17,7 +19,8 @@ export default function ResendVerificationForm() {
     try {
       await handleResendVerification(email); // <- takes email in body
       setSuccess("Verification email sent! Please check your inbox.");
-      setTimeout(() => (window.location.href = "/verify-email"), 1500);
+      setTimeout(() => navigate("/verify-email", { replace: true }), 1500);
+      // setTimeout(() => (window.location.href = "/verify-email"), 1500);
     } catch (err) {
       setError(err.response?.data?.message || "Failed to resend verification");
     } finally {
