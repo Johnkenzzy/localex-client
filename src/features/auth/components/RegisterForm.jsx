@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useAuthContext } from "../hooks/useAuth";
 
 export default function RegisterForm() {
@@ -11,6 +12,7 @@ export default function RegisterForm() {
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState("");
+  const navigate = useNavigate();
 
   const onSubmit = async (e) => {
     e.preventDefault();
@@ -25,7 +27,7 @@ export default function RegisterForm() {
     try {
       await handleRegister({ name, email, password });
       localStorage.setItem("pendingEmail", email);
-      window.location.href = "/verify-email";
+      setTimeout(() => navigate("/verify-email", { replace: true }), 1500);
     } catch (err) {
       setError(err.response?.data?.message || "Registration failed");
     } finally {

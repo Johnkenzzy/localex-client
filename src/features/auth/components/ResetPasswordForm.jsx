@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { useAuthContext } from "../hooks/useAuth";
 
 export default function ResetPasswordForm() {
@@ -10,6 +11,7 @@ export default function ResetPasswordForm() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const navigate = useNavigate();
 
   useEffect(() => {
     const savedEmail = localStorage.getItem("resetEmail");
@@ -36,11 +38,12 @@ export default function ResetPasswordForm() {
     try {
       await handleResetPassword(email, newPassword);
       setSuccess("Password updated 🎉 Redirecting to login...");
-      localStorage.removeItem("resetEmail");
-      setTimeout(() => (window.location.href = "/login"), 1500);
+      setTimeout(() => (navigate("/login", { replace: true })), 1500);
+      // setTimeout(() => (window.location.href = "/login"), 1500);
     } catch (err) {
       setError(err.response?.data?.message || "Failed to reset password");
-      setTimeout(() => (window.location.href = "/login"), 1500);
+      setTimeout(() => navigate("/login", { replace: true }), 1500);
+      // setTimeout(() => (window.location.href = "/login"), 1500);
     } finally {
       setLoading(false);
     }

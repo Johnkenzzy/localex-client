@@ -37,13 +37,9 @@ export const useAuth = () => {
   useEffect(() => {
     initAuth(); // restore token from localStorage
 
-    if (user) {
-      setLoading(false);
-      return; // no need to fetch again
-    }
-
     const fetchUser = async () => {
       try {
+
         const data = await getCurrentUser();
         setUser(data.user);
         localStorage.setItem(USER_KEY, JSON.stringify(data.user));
@@ -55,7 +51,7 @@ export const useAuth = () => {
       }
     };
     fetchUser();
-  }, [user]);
+  }, []);
 
   // --- Auth methods ---
   const handleLogin = async (email, password) => {
@@ -77,10 +73,15 @@ export const useAuth = () => {
   };
 
   const handleLogout = async () => {
-    await logout();
-    setUser(null);
-    localStorage.removeItem(USER_KEY);
-    navigate("/login", { replace: true });
+    try {
+      await logout(); // backend call
+    } catch {
+      // still continue to cleanup + redirect
+    } finally {
+      setUser(null);
+      localStorage.removeItem(USER_KEY);
+      navigate("/login", { replace: true });
+    }
   };
 
   // --- Email verification methods ---

@@ -1,31 +1,33 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { getCurrentUser } from "../api"; // Adjust path if needed
-import API from "../../../api/axios"; // Your axios instance
-import { useAuth } from "../hooks/useAuth";
+import { getCurrentUser } from "../api";
+import API from "../../../api/axios";
+import { useAuthContext } from "../hooks/useAuth";
+import { clearToken } from '../api';
 
 const TOKEN_KEY = "accessToken";
 const USER_KEY = "authUser";
 
 export default function AuthCallback() {
   const navigate = useNavigate();
-  const { setUser } = useAuth();
+  const { setUser } = useAuthContext();
 
   useEffect(() => {
     const handleAuth = async () => {
+      clearToken();
       const params = new URLSearchParams(window.location.search);
       const token = params.get("token");
       const error = params.get("error");
 
       if (!token) {
-        navigate("/login");
-        return;
+        clearToken();
+        navigate("/login", { replace: true });
       }
 
       if (error) {
         // Maybe show toast, or navigate to /login with error message
-        navigate(`/login?error=${error}`);
-        return;
+        clearToken();
+        navigate(`/login?error=${error}`, { replace: true });
       }
 
       // Save token
@@ -39,15 +41,14 @@ export default function AuthCallback() {
         if (data?.user) {
           setUser(data.user);
           localStorage.setItem(USER_KEY, JSON.stringify(data.user));
-          navigate("/dashboard");
+          navigate("/dashboard", { replace: true });
         } else {
-          throw new Error("No user returned from API");
+          throw new Error("No user returned from server");
         }
       } catch (err) {
         console.error("AuthCallback error:", err);
-        localStorage.removeItem(TOKEN_KEY);
-        localStorage.removeItem(USER_KEY);
-        navigate("/login");
+        clearToken();
+        navigate("/login", { replace: true });
       }
     };
 

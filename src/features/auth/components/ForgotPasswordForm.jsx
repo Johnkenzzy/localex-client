@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useAuthContext } from "../hooks/useAuth";
 
 export default function ForgotPasswordForm() {
@@ -7,6 +8,7 @@ export default function ForgotPasswordForm() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const navigate = useNavigate();
 
   const onSubmit = async (e) => {
     e.preventDefault();
@@ -18,7 +20,8 @@ export default function ForgotPasswordForm() {
       await handleInitiateResetPassword(email);
       localStorage.setItem("resetEmail", email);
       setSuccess("Password reset email sent 📩 Check your inbox");
-      setTimeout(() => (window.location.href = "/verify-reset"), 1500);
+      setTimeout(() => navigate("/verify-reset", { replace: true }), 1500);
+      // setTimeout(() => (window.location.href = "/verify-reset"), 1500);
     } catch (err) {
       setError(err.response?.data?.message || "Failed to send reset email");
     } finally {

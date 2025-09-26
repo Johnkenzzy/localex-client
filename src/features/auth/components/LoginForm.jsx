@@ -27,7 +27,8 @@ export default function Login() {
     setLoading(true);
     try {
       await handleLogin(email, password);
-      navigate("/dashboard", { replace: true });
+      setTimeout(() => navigate("/dashboard", { replace: true }), 1500);
+      // navigate("/dashboard", { replace: true });
     } catch (err) {
       setError(err.response?.data?.message || "Login failed");
     } finally {
@@ -43,6 +44,7 @@ export default function Login() {
       await handleGoogleLogin();
     } catch (err) {
       setError(err.response?.data?.message || "Google login failed");
+      setTimeout(() => navigate("/login", { replace: true }), 1500);
     } finally {
       setGoogleLoading(false);
     }
