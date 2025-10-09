@@ -46,7 +46,45 @@ export default function App() {
               path="/dashboard"
               element={
                 <ProtectedRoute>
-                  <div className="p-4">Dashboard</div>
+                  <div className="p-6 space-y-4">
+                    <h1 className="text-2xl font-semibold">Dashboard</h1>
+                    <p className="text-gray-600">
+                      Quick access to request management pages:
+                    </p>
+
+                    <div className="flex flex-col gap-2">
+                      <a
+                        href="/requests"
+                        className="px-4 py-2 rounded-md bg-blue-600 text-white hover:bg-blue-700"
+                      >
+                        📋 View All Requests
+                      </a>
+                      <a
+                        href="/requests/new"
+                        className="px-4 py-2 rounded-md bg-green-600 text-white hover:bg-green-700"
+                      >
+                        ➕ Create New Request
+                      </a>
+                      <a
+                        href="/requests/explore"
+                        className="px-4 py-2 rounded-md bg-purple-600 text-white hover:bg-purple-700"
+                      >
+                        🧭 Explore Requests
+                      </a>
+                      <a
+                        href="/requests/12345"
+                        className="px-4 py-2 rounded-md bg-gray-700 text-white hover:bg-gray-800"
+                      >
+                        🔍 View Request Details (example ID)
+                      </a>
+                      <a
+                        href="/requests/12345/edit"
+                        className="px-4 py-2 rounded-md bg-yellow-500 text-white hover:bg-yellow-600"
+                      >
+                        ✏️ Edit Request (example ID)
+                      </a>
+                    </div>
+                  </div>
                 </ProtectedRoute>
               }
             />
