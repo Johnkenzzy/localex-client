@@ -12,7 +12,12 @@ import ResendVerificationPage from "./features/auth/pages/ResendVerificationEmai
 import ForgotPasswordPage from "./features/auth/pages/ForgotPasswordPage";
 import VerifyResetTokenPage from "./features/auth/pages/VerifyResetTokenPage";
 import ResetPasswordPage from "./features/auth/pages/ResetPasswordPage";
-// import RequestListPage from "./features/requests/pages/RequestListPage"; // example
+import RequestListPage from "./features/request/pages/RequestListPage";
+import RequestCreatePage from "./features/request/pages/RequestCreatePage";
+import RequestEditPage from "./features/request/pages/RequestEditPage";
+import RequestDetailsPage from "./features/request/pages/RequestDetailsPage";
+import RequestExplorePage from "./features/request/pages/RequestsExplorePage";
+
 
 export default function App() {
   return (
@@ -36,21 +41,52 @@ export default function App() {
 
           {/* App (protected) */}
           <Route element={<DashboardLayout />}>
-            <Route
-              path="/requests"
-              element={
-                <ProtectedRoute>
-                  {/* <RequestListPage /> */}
-                  <div className="p-4">Requests</div>
-                </ProtectedRoute>
-              }
-            />
             {/* Example dashboard root */}
             <Route
               path="/dashboard"
               element={
                 <ProtectedRoute>
                   <div className="p-4">Dashboard</div>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/requests/new"
+              element={
+                <ProtectedRoute>
+                  <RequestCreatePage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/requests/:id/edit"
+              element={
+                <ProtectedRoute>
+                  <RequestEditPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/requests"
+              element={
+                <ProtectedRoute>
+                  <RequestListPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/requests/:id"
+              element={
+                <ProtectedRoute>
+                  <RequestDetailsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/requests/explore"
+              element={
+                <ProtectedRoute>
+                  <RequestExplorePage />
                 </ProtectedRoute>
               }
             />
