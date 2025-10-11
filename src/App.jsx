@@ -12,7 +12,12 @@ import ResendVerificationPage from "./features/auth/pages/ResendVerificationEmai
 import ForgotPasswordPage from "./features/auth/pages/ForgotPasswordPage";
 import VerifyResetTokenPage from "./features/auth/pages/VerifyResetTokenPage";
 import ResetPasswordPage from "./features/auth/pages/ResetPasswordPage";
-// import RequestListPage from "./features/requests/pages/RequestListPage"; // example
+import RequestListPage from "./features/request/pages/RequestListPage";
+import RequestCreatePage from "./features/request/pages/RequestCreatePage";
+import RequestEditPage from "./features/request/pages/RequestEditPage";
+import RequestDetailsPage from "./features/request/pages/RequestDetailsPage";
+import RequestExplorePage from "./features/request/pages/RequestsExplorePage";
+
 
 export default function App() {
   return (
@@ -36,21 +41,90 @@ export default function App() {
 
           {/* App (protected) */}
           <Route element={<DashboardLayout />}>
-            <Route
-              path="/requests"
-              element={
-                <ProtectedRoute>
-                  {/* <RequestListPage /> */}
-                  <div className="p-4">Requests</div>
-                </ProtectedRoute>
-              }
-            />
             {/* Example dashboard root */}
             <Route
               path="/dashboard"
               element={
                 <ProtectedRoute>
-                  <div className="p-4">Dashboard</div>
+                  <div className="p-6 space-y-4">
+                    <h1 className="text-2xl font-semibold">Dashboard</h1>
+                    <p className="text-gray-600">
+                      Quick access to request management pages:
+                    </p>
+
+                    <div className="flex flex-col gap-2">
+                      <a
+                        href="/requests"
+                        className="px-4 py-2 rounded-md bg-blue-600 text-white hover:bg-blue-700"
+                      >
+                        📋 View All Requests
+                      </a>
+                      <a
+                        href="/requests/new"
+                        className="px-4 py-2 rounded-md bg-green-600 text-white hover:bg-green-700"
+                      >
+                        ➕ Create New Request
+                      </a>
+                      <a
+                        href="/requests/explore"
+                        className="px-4 py-2 rounded-md bg-purple-600 text-white hover:bg-purple-700"
+                      >
+                        🧭 Explore Requests
+                      </a>
+                      <a
+                        href="/requests/12345"
+                        className="px-4 py-2 rounded-md bg-gray-700 text-white hover:bg-gray-800"
+                      >
+                        🔍 View Request Details (example ID)
+                      </a>
+                      <a
+                        href="/requests/12345/edit"
+                        className="px-4 py-2 rounded-md bg-yellow-500 text-white hover:bg-yellow-600"
+                      >
+                        ✏️ Edit Request (example ID)
+                      </a>
+                    </div>
+                  </div>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/requests/new"
+              element={
+                <ProtectedRoute>
+                  <RequestCreatePage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/requests/:id/edit"
+              element={
+                <ProtectedRoute>
+                  <RequestEditPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/requests"
+              element={
+                <ProtectedRoute>
+                  <RequestListPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/requests/:id"
+              element={
+                <ProtectedRoute>
+                  <RequestDetailsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/requests/explore"
+              element={
+                <ProtectedRoute>
+                  <RequestExplorePage />
                 </ProtectedRoute>
               }
             />
