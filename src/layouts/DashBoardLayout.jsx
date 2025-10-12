@@ -47,7 +47,7 @@ export default function DashboardLayout() {
   }, [userMenuOpen]);
 
   const navItems = [
-    { to: "/", label: "Dashboard", icon: <Home className="w-5 h-5" /> },
+    { to: "/dashboard", label: "Dashboard", icon: <Home className="w-5 h-5" /> },
     { to: "/users", label: "Users", icon: <Users className="w-5 h-5" /> },
     {
       to: "/settings",
