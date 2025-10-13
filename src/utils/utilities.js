@@ -18,22 +18,46 @@ export function timeAgo(dateString) {
 export async function getAddressFromCoords(lat, lng) {
   try {
     const response = await fetch(
-      `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`
+      `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json&addressdetails=1`
     );
+
+    if (!response.ok) throw new Error("Failed to fetch address");
     const data = await response.json();
 
-    if (!data?.address) return "Unknown location";
+    // If display_name is available, return it directly
+    if (data?.display_name) {
+      // Return a cleaner trimmed version
+      return data.display_name.replace(/,\s*$/, "").trim();
+    }
 
-    const { city, town, village, state, country } = data.address;
+    // Fallback using components if available
+    if (data?.address) {
+      const {
+        house_number,
+        road,
+        neighbourhood,
+        suburb,
+        city,
+        town,
+        village,
+        state,
+        country,
+      } = data.address;
 
-    // Prefer smaller locality over larger regions
-    const locality = city || town || village || state;
-    if (locality && country) return `${locality}, ${country}`;
-    if (locality) return locality;
-    if (country) return country;
+      const parts = [
+        house_number && road ? `${house_number} ${road}` : road,
+        neighbourhood || suburb,
+        city || town || village,
+        state,
+        country,
+      ].filter(Boolean);
 
-    return data.display_name.split(",").slice(0, 2).join(", ");
-  } catch {
+      if (parts.length > 0) return parts.join(", ");
+    }
+
+    return "Unknown location";
+  } catch (err) {
+    console.error("Error fetching address:", err);
     return "Unknown location";
   }
 }
