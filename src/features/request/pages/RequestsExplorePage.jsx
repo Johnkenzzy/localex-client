@@ -305,7 +305,7 @@ export default function RequestExplorePage() {
 
                     <div className="mt-3 flex flex-wrap gap-2 items-center">
                       {req.category && (
-                        <span className="px-2 py-1 rounded-md bg-bg border border-border text-text text-xs">
+                        <span className="bg-gray-100 px-2 py-1 text-xs dark:text-gray-950 rounded-md">
                           {req.category}
                         </span>
                       )}
@@ -313,11 +313,11 @@ export default function RequestExplorePage() {
                       <span
                         className={`px-2 py-1 rounded-md text-xs font-medium border transition-colors ${
                           req.status === "open"
-                            ? "bg-green-100 text-green-900 border-green-300 dark:bg-green-900/30 dark:text-green-300"
+                            ? "bg-green-100 text-green-900 border-green-300"
                             : req.status === "in_progress"
-                            ? "bg-yellow-100 text-yellow-900 border-yellow-300 dark:bg-yellow-900/30 dark:text-yellow-300"
+                            ? "bg-yellow-100 text-yellow-900 border-yellow-300"
                             : req.status === "completed"
-                            ? "bg-blue-100 text-blue-900 border-blue-300 dark:bg-blue-900/30 dark:text-blue-300"
+                            ? "bg-blue-100 text-blue-900 border-blue-300"
                             : "bg-bg text-muted border-border"
                         }`}
                       >
@@ -325,8 +325,8 @@ export default function RequestExplorePage() {
                       </span>
 
                       {req.urgent && (
-                        <span className="px-2 py-1 rounded-md text-xs font-medium bg-red-100 text-red-900 border border-red-300 dark:bg-red-900/30 dark:text-red-300">
-                          Urgent
+                        <span className="bg-red-100 text-red-700 border border-red-600 px-2 py-1 rounded-md text-xs font-medium">
+                          urgent
                         </span>
                       )}
                     </div>

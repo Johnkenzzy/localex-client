@@ -1,20 +1,19 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { Link } from "react-router-dom";
 import useRequests from "../hooks/useRequests";
 import { ALLOWED_CATEGORIES, ALLOWED_STATUSES } from "../constants";
+import { timeAgo } from "../../../utils/utilities";
 
 export default function RequestListPage() {
   const {
     requests,
     loading,
     error,
-    page,
-    total,
-    limit,
+    pagination,
     setPage,
     fetchRequests,
     removeRequest,
-  } = useRequests();
+  } = useRequests({ pageSize: 12 });
 
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
@@ -22,21 +21,55 @@ export default function RequestListPage() {
   const [urgent, setUrgent] = useState("");
   const [deletingId, setDeletingId] = useState(null);
 
-  // initial load
-  useEffect(() => {
-    fetchRequests({ me: true });
-  }, [fetchRequests]);
+  const {
+    page: currentPage = 1,
+    totalPages = 1,
+    hasPrevPage = false,
+    hasNextPage = false,
+  } = pagination || {};
 
-  const handleFilter = async () => {
-    await fetchRequests({
-      q: search || undefined,
-      category: category || undefined,
-      status: status || undefined,
-      urgent: urgent === "true" ? true : urgent === "false" ? false : undefined,
-      me: true,
-      page: 1,
-    });
-  };
+  const safeUrgent = (val) =>
+    val === ""
+      ? undefined
+      : val === "true"
+      ? true
+      : val === "false"
+      ? false
+      : undefined;
+
+  const formatStatusLabel = (s) =>
+    !s ? "unknown" : String(s).replace(/_/g, " ");
+
+  const runFilters = useCallback(
+    async ({ page = 1 } = {}) => {
+      try {
+        await fetchRequests({
+          q: search.trim() || undefined,
+          category: category || undefined,
+          status: status || undefined,
+          urgent: safeUrgent(urgent),
+          me: true,
+          page,
+        });
+        setPage(page);
+      } catch (err) {
+        console.error("Failed to fetch requests:", err);
+      }
+    },
+    [search, category, status, urgent, fetchRequests, setPage]
+  );
+
+  useEffect(() => {
+    runFilters({ page: 1 });
+  }, [runFilters]);
+
+  // Debounced search
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      runFilters({ page: 1 });
+    }, 400);
+    return () => clearTimeout(timeout);
+  }, [search, runFilters]);
 
   const handleDelete = async (id) => {
     if (!window.confirm("Are you sure you want to delete this request?"))
@@ -44,22 +77,15 @@ export default function RequestListPage() {
     try {
       setDeletingId(id);
       await removeRequest(id);
-      await fetchRequests({ me: true });
+      await runFilters({ page: currentPage });
     } finally {
       setDeletingId(null);
     }
   };
 
   const handlePageChange = async (newPage) => {
-    await fetchRequests({
-      q: search || undefined,
-      category: category || undefined,
-      status: status || undefined,
-      urgent: urgent === "true" ? true : urgent === "false" ? false : undefined,
-      me: true,
-      page: newPage,
-    });
-    setPage(newPage);
+    if (newPage < 1 || newPage > totalPages || newPage === currentPage) return;
+    await runFilters({ page: newPage });
   };
 
   return (
@@ -69,7 +95,7 @@ export default function RequestListPage() {
         <h1 className="text-2xl font-bold text-text">My Requests</h1>
         <Link
           to="/requests/new"
-          className="btn bg-brand hover:bg-brand-dark text-white px-4 py-2 rounded-lg font-medium"
+          className="inline-block px-4 py-2 rounded-lg font-medium bg-brand text-white hover:bg-brand-dark transition"
         >
           + New Request
         </Link>
@@ -82,11 +108,9 @@ export default function RequestListPage() {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && handleFilter()}
             placeholder="Search requests..."
             className="input border border-border bg-bg text-text"
           />
-
           <select
             value={category}
             onChange={(e) => setCategory(e.target.value)}
@@ -99,7 +123,6 @@ export default function RequestListPage() {
               </option>
             ))}
           </select>
-
           <select
             value={status}
             onChange={(e) => setStatus(e.target.value)}
@@ -108,11 +131,10 @@ export default function RequestListPage() {
             <option value="">All Statuses</option>
             {ALLOWED_STATUSES.map((s) => (
               <option key={s} value={s}>
-                {s}
+                {formatStatusLabel(s)}
               </option>
             ))}
           </select>
-
           <select
             value={urgent}
             onChange={(e) => setUrgent(e.target.value)}
@@ -122,16 +144,6 @@ export default function RequestListPage() {
             <option value="true">Urgent</option>
             <option value="false">Not Urgent</option>
           </select>
-        </div>
-
-        <div className="flex justify-end mt-3">
-          <button
-            onClick={handleFilter}
-            disabled={loading}
-            className="btn btn-outline px-4 py-2"
-          >
-            {loading ? "Filtering..." : "Apply Filters"}
-          </button>
         </div>
       </div>
 
@@ -157,12 +169,12 @@ export default function RequestListPage() {
               r="10"
               stroke="currentColor"
               strokeWidth="4"
-            ></circle>
+            />
             <path
               className="opacity-75"
               fill="currentColor"
               d="M4 12a8 8 0 018-8v8z"
-            ></path>
+            />
           </svg>
           Loading requests...
         </div>
@@ -174,101 +186,127 @@ export default function RequestListPage() {
         <>
           {/* Requests Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-            {requests.map((req) => (
-              <div
-                key={req._id}
-                className="card border border-border rounded-2xl shadow-sm p-5 flex flex-col justify-between bg-bg"
-              >
-                <div>
-                  <h2 className="text-lg font-semibold text-text mb-1">
-                    {req.title}
-                  </h2>
-                  <p className="text-sm text-muted mb-3 line-clamp-3">
-                    {req.description}
-                  </p>
+            {requests.map((req) => {
+              const postedAgo = timeAgo(req.createdAt || req.created_at);
+              return (
+                <article
+                  key={req._id}
+                  className="card border border-border rounded-2xl shadow-sm p-5 flex flex-col justify-between bg-bg transition-colors"
+                >
+                  <Link to={`/requests/${req._id}`} className="flex-1 block">
+                    <h3 className="text-lg font-semibold text-text">
+                      {req.title}
+                    </h3>
 
-                  <div className="flex flex-wrap gap-2 mb-3 text-xs text-muted">
-                    {req.category && (
-                      <span className="bg-gray-100 px-2 py-1 rounded-md">
-                        {req.category}
-                      </span>
-                    )}
-                    <span
-                      className={`px-2 py-1 rounded-md ${
-                        req.status === "open"
-                          ? "bg-green-100 text-green-700"
-                          : req.status === "in-progress"
-                          ? "bg-yellow-100 text-yellow-700"
-                          : req.status === "completed"
-                          ? "bg-blue-100 text-blue-700"
-                          : "bg-gray-100 text-gray-600"
-                      }`}
-                    >
-                      {req.status}
-                    </span>
-                    {req.urgent && (
-                      <span className="bg-red-100 text-red-600 px-2 py-1 rounded-md">
-                        Urgent
-                      </span>
-                    )}
-                  </div>
+                    <div className="mt-3 flex flex-wrap gap-2 items-center">
+                      {req.category && (
+                        <span className="bg-gray-100 px-2 py-1 text-xs dark:text-gray-950 rounded-md">
+                          {req.category}
+                        </span>
+                      )}
 
-                  {req.compensation && (
-                    <div className="text-sm mb-2">
-                      <span className="font-medium text-text">
-                        Compensation:{" "}
+                      <span
+                        className={`px-2 py-1 rounded-md text-xs font-medium border transition-colors ${
+                          req.status === "open"
+                            ? "bg-green-100 text-green-900 border-green-300"
+                            : req.status === "in_progress"
+                            ? "bg-yellow-100 text-yellow-900 border-yellow-300"
+                            : req.status === "completed"
+                            ? "bg-blue-100 text-blue-900 border-blue-300"
+                            : "bg-bg text-muted border-border"
+                        }`}
+                      >
+                        {formatStatusLabel(req.status)}
                       </span>
-                      <span className="text-muted">
-                        {typeof req.compensation === "number"
-                          ? `₦${req.compensation}`
-                          : req.compensation}
-                      </span>
+
+                      {req.urgent && (
+                        <span className="bg-red-100 text-red-700 border border-red-600 px-2 py-1 rounded-md text-xs font-medium">
+                          urgent
+                        </span>
+                      )}
                     </div>
-                  )}
-                </div>
 
-                <div className="flex gap-2 mt-4">
-                  <Link
-                    to={`/requests/${req._id}`}
-                    className="btn btn-outline flex-1 py-2"
-                  >
-                    View
+                    {req.compensation !== undefined && (
+                      <div className="text-sm mt-3">
+                        <span className="font-medium text-text">
+                          Compensation:{" "}
+                        </span>
+                        <span className="text-muted">
+                          {typeof req.compensation === "number"
+                            ? `₦${req.compensation}`
+                            : req.compensation}
+                        </span>
+                      </div>
+                    )}
+
+                    <div className="text-sm text-muted mt-2 space-y-1">
+                      <div>
+                        Posted by {req.requester?.name ?? "someone"} •{" "}
+                        {postedAgo}
+                      </div>
+                      <div
+                        className="text-sm text-muted mt-1 truncate"
+                        title={req.location?.address || "Unknown location"}
+                      >
+                        📍 {req.location?.address?.trim() || "Unknown location"}
+                      </div>
+                    </div>
                   </Link>
-                  <Link
-                    to={`/requests/${req._id}/edit`}
-                    className="btn btn-outline flex-1 py-2"
-                  >
-                    Edit
-                  </Link>
-                  <button
-                    onClick={() => handleDelete(req._id)}
-                    disabled={deletingId === req._id}
-                    className="btn btn-outline text-error-text flex-1 py-2"
-                  >
-                    {deletingId === req._id ? "Deleting..." : "Delete"}
-                  </button>
-                </div>
-              </div>
-            ))}
+
+                  {/* Actions */}
+                  <div className="mt-4 flex gap-2">
+                    <Link
+                      to={`/requests/${req._id}`}
+                      className="flex-1 px-3 py-2 rounded-md border border-border text-text text-center hover:bg-muted/10 transition"
+                    >
+                      View
+                    </Link>
+                    <Link
+                      to={`/requests/${req._id}/edit`}
+                      className="flex-1 px-3 py-2 rounded-md border border-border text-text text-center hover:bg-muted/10 transition"
+                    >
+                      Edit
+                    </Link>
+                    <button
+                      onClick={() => handleDelete(req._id)}
+                      disabled={deletingId === req._id}
+                      className="flex-1 px-3 py-2 rounded-md border border-border text-error-text hover:bg-error-bg/10 transition"
+                    >
+                      {deletingId === req._id ? "Deleting..." : "Delete"}
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
           </div>
 
           {/* Pagination */}
-          {total > limit && (
-            <div className="flex justify-center items-center mt-8 gap-4">
+          {totalPages > 1 && (
+            <div className="flex items-center justify-center mt-6 gap-4">
               <button
-                onClick={() => handlePageChange(page - 1)}
-                disabled={page <= 1 || loading}
-                className="btn btn-outline px-4 py-2"
+                onClick={() => handlePageChange(currentPage - 1)}
+                disabled={!hasPrevPage || loading}
+                className={`px-4 py-2 rounded-lg font-medium border transition-colors duration-150 ${
+                  !hasPrevPage || loading
+                    ? "opacity-50 cursor-not-allowed border-border text-muted bg-transparent"
+                    : "border-border text-text bg-bg hover:bg-muted/20"
+                }`}
               >
                 Prev
               </button>
+
               <span className="text-sm text-muted">
-                Page {page} of {Math.ceil(total / limit)}
+                Page {currentPage} of {totalPages}
               </span>
+
               <button
-                onClick={() => handlePageChange(page + 1)}
-                disabled={page >= Math.ceil(total / limit) || loading}
-                className="btn btn-outline px-4 py-2"
+                onClick={() => handlePageChange(currentPage + 1)}
+                disabled={!hasNextPage || loading}
+                className={`px-4 py-2 rounded-lg font-medium border transition-colors duration-150 ${
+                  !hasNextPage || loading
+                    ? "opacity-50 cursor-not-allowed border-border text-muted bg-transparent"
+                    : "border-border text-text bg-bg hover:bg-muted/20"
+                }`}
               >
                 Next
               </button>
