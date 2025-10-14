@@ -3,6 +3,9 @@ import { Link } from "react-router-dom";
 import useRequests from "../hooks/useRequests";
 import { ALLOWED_CATEGORIES, ALLOWED_STATUSES } from "../constants";
 import { timeAgo } from "../../../utils/utilities";
+import useVolunteers from "../../volunteer/hooks/useVolunteer";
+import toast from "react-hot-toast";
+import { getCurrentUser } from "../../auth/api";
 
 export default function RequestExplorePage() {
   const {
@@ -28,6 +31,18 @@ export default function RequestExplorePage() {
   const [radius, setRadius] = useState(5000);
   const [geoError, setGeoError] = useState("");
   const [fetchingLocation, setFetchingLocation] = useState(false);
+  const {
+    createVolunteer,
+    // fetchVolunteers,
+    cancelVolunteer,
+    // loading: volunteering,
+    // error: volunteerError,
+  } = useVolunteers();
+  const [userVolunteers, setUserVolunteers] = useState([]);
+  const [volunteeringRequestId, setVolunteeringRequestId] = useState(null);
+
+  const storedUser = localStorage.getItem("authUser");
+  const currentUser = storedUser ? JSON.parse(storedUser) : null;
 
   // Pagination
   const {
@@ -107,6 +122,80 @@ export default function RequestExplorePage() {
     }, 400);
     return () => clearTimeout(timeout);
   }, [search, runFilters]);
+
+  // Load user's volunteered requests
+  useEffect(() => {
+    const loadUserVolunteers = async () => {
+      try {
+        const res = (await getCurrentUser()).user;
+        const volunteers = res.volunteeredFor || [];
+        setUserVolunteers(volunteers);
+      } catch (err) {
+        console.error("Failed to load volunteers:", err);
+        setUserVolunteers([]);
+      }
+    };
+
+    loadUserVolunteers();
+  }, []);
+
+  const hasVolunteered = useCallback(
+    (reqId) =>
+      Array.isArray(userVolunteers) &&
+      userVolunteers.some((v) => v.request?._id === reqId),
+    [userVolunteers]
+  );
+
+  const refreshUserVolunteers = async () => {
+    try {
+      const res = (await getCurrentUser()).user;
+      setUserVolunteers(res.volunteeredFor || []);
+    } catch (err) {
+      console.error("Failed to refresh volunteers:", err);
+    }
+  };
+
+  // Handle volunteering actions
+  const handleVolunteer = async (requestId) => {
+    try {
+      setVolunteeringRequestId(requestId);
+      // Optimistic UI
+      setUserVolunteers((prev) => [
+        ...(Array.isArray(prev) ? prev : []),
+        { request: { _id: requestId } },
+      ]);
+
+      await createVolunteer({ requestId });
+      toast.success("✅ You’ve successfully volunteered!");
+
+      await refreshUserVolunteers();
+    } catch (err) {
+      toast.error(err?.response?.data?.message || "❌ Could not volunteer.");
+      // rollback optimistic update
+      setUserVolunteers((prev) =>
+        prev.filter((v) => v.request?._id !== requestId)
+      );
+    } finally {
+      setVolunteeringRequestId(null);
+    }
+  };
+
+  const handleCancelVolunteer = async (reqId) => {
+    try {
+      setVolunteeringRequestId(reqId);
+      await cancelVolunteer(reqId);
+      toast.success("Volunteer cancelled successfully");
+
+      // Optimistic UI
+      setUserVolunteers((prev) => prev.filter((v) => v.request?._id !== reqId));
+
+      await refreshUserVolunteers();
+    } catch (err) {
+      toast.error(err.message || "Failed to cancel volunteer");
+    } finally {
+      setVolunteeringRequestId(null);
+    }
+  };
 
   // Get user location
   const getLocation = () => {
@@ -293,6 +382,10 @@ export default function RequestExplorePage() {
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
             {requests.map((req) => {
               const postedAgo = timeAgo(req.createdAt || req.created_at);
+              const isMyRequest = req.requester?._id === currentUser?._id;
+              let volunteered = hasVolunteered(req._id);
+              const isProcessing = volunteeringRequestId === req._id;
+
               return (
                 <article
                   key={req._id || req.id}
@@ -359,19 +452,42 @@ export default function RequestExplorePage() {
                   </Link>
 
                   <div className="mt-4 flex gap-2">
-                    <Link
-                      to={`/request/${req._id}/volunteer`}
-                      className="flex-1 px-3 py-2 rounded-md border border-border text-text text-center hover:bg-muted/10 transition"
-                    >
-                      Volunteer
-                    </Link>
+                    {isMyRequest ? (
+                      <div className="flex-1 px-3 py-2 rounded-md text-center font-medium bg-gray-200 text-gray-700 cursor-default">
+                        Your Request
+                      </div>
+                    ) : (
+                      <>
+                        <button
+                          onClick={() =>
+                            volunteered
+                              ? handleCancelVolunteer(req._id)
+                              : handleVolunteer(req._id)
+                          }
+                          disabled={isProcessing}
+                          className={`flex-1 px-3 py-2 rounded-md text-center font-medium transition ${
+                            isProcessing
+                              ? "opacity-70 cursor-wait bg-gray-400 text-white"
+                              : volunteered
+                              ? "bg-red-500 text-white hover:bg-red-600"
+                              : "bg-brand text-white hover:bg-brand-dark"
+                          }`}
+                        >
+                          {isProcessing
+                            ? "Processing..."
+                            : volunteered
+                            ? "Cancel"
+                            : "Volunteer"}
+                        </button>
 
-                    <Link
-                      to={`/chats/new?to=${req.requester?._id}`}
-                      className="flex-1 px-3 py-2 rounded-md bg-brand text-white text-center hover:bg-brand-dark transition"
-                    >
-                      Message
-                    </Link>
+                        <Link
+                          to={`/chats/new?to=${req.requester?._id}`}
+                          className="flex-1 px-3 py-2 rounded-md bg-brand text-white text-center hover:bg-brand-dark transition"
+                        >
+                          Message
+                        </Link>
+                      </>
+                    )}
                   </div>
                 </article>
               );
