@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
-import useRequests from "../hooks/useRequests";
 import { formatDistanceToNow } from "date-fns";
 import {
   Loader,
@@ -14,15 +13,32 @@ import {
   AlertTriangle,
 } from "lucide-react";
 
+import useRequests from "../hooks/useRequests";
+import useVolunteers from "../../volunteer/hooks/useVolunteer";
+import { useAuthContext } from "../../auth/hooks/useAuth";
+import { ALLOWED_STATUSES } from "../../volunteer/constants";
+
 export default function RequestDetailsPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { user } = useAuthContext();
+
   const { getRequest, fetchRequests, loading, error } = useRequests();
+  const {
+    volunteers,
+    fetchVolunteers,
+    createVolunteer,
+    cancelVolunteer,
+    updateVolunteerStatus,
+    loading: volunteersLoading,
+  } = useVolunteers();
 
   const [request, setRequest] = useState(null);
   const [similarRequests, setSimilarRequests] = useState([]);
   const [fetchError, setFetchError] = useState("");
+  const [showVolunteers, setShowVolunteers] = useState(false);
 
+  // Fetch request + similar ones
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -35,7 +51,6 @@ export default function RequestDetailsPage() {
           : Array.isArray(all?.items)
           ? all.items
           : [];
-
         const filtered = fetchedItems.filter((r) => r._id !== id);
         setSimilarRequests(filtered);
       } catch (err) {
@@ -44,6 +59,66 @@ export default function RequestDetailsPage() {
     };
     fetchData();
   }, [id, getRequest, fetchRequests]);
+
+  // Fetch volunteers as soon as request loads
+  useEffect(() => {
+    if (id) {
+      fetchVolunteers({ request: id });
+    }
+  }, [id, fetchVolunteers]);
+
+  // Fetch volunteers for this request when toggled open
+  useEffect(() => {
+    if (showVolunteers && id) {
+      fetchVolunteers({ request: id });
+    }
+  }, [showVolunteers, id, fetchVolunteers]);
+
+  const hasVolunteered = React.useMemo(() => {
+    if (!volunteers || !user) return false;
+    return volunteers.some((v) => v.user?._id === user._id);
+  }, [volunteers, user]);
+
+  // volunteer handlers
+  const handleVolunteer = async (requestId) => {
+    try {
+      await createVolunteer({ requestId });
+      const updatedVolunteers = await fetchVolunteers({ request: requestId });
+
+      // Update volunteer count in request state
+      setRequest((prev) =>
+        prev ? { ...prev, volunteers: updatedVolunteers } : prev
+      );
+    } catch (err) {
+      console.error("Volunteer failed:", err);
+      alert(err.message || "Failed to volunteer for this request.");
+    }
+  };
+
+  const handleCancelVolunteer = async (requestId) => {
+    try {
+      await cancelVolunteer(requestId);
+      const updatedVolunteers = await fetchVolunteers({ request: requestId });
+
+      // Update volunteer count in request state
+      setRequest((prev) =>
+        prev ? { ...prev, volunteers: updatedVolunteers } : prev
+      );
+    } catch (err) {
+      console.error("Cancel volunteer failed:", err);
+      alert(err.message || "Failed to cancel volunteer request.");
+    }
+  };
+
+  const handleStatusChange = async (volunteerId, reqId, newStatus) => {
+    try {
+      await updateVolunteerStatus(volunteerId, reqId, newStatus);
+      await fetchVolunteers({ requestId: id });
+    } catch (err) {
+      console.error("Status update failed:", err);
+      alert(err.message || "Failed to update volunteer status.");
+    }
+  };
 
   if (loading)
     return (
@@ -65,6 +140,8 @@ export default function RequestDetailsPage() {
         Request not found.
       </div>
     );
+
+  const isOwner = user?._id === request.requester?._id;
 
   const location =
     request.location?.address ||
@@ -152,9 +229,12 @@ export default function RequestDetailsPage() {
                 </div>
               )}
 
-              <div className="flex items-center gap-2">
+              <div
+                className="flex items-center gap-2 cursor-pointer hover:text-brand transition"
+                onClick={() => setShowVolunteers((prev) => !prev)}
+              >
                 <Users size={16} />
-                <span>{request.volunteers?.length || 0} volunteers</span>
+                <span>{volunteers?.length || 0} Volunteers</span>
               </div>
 
               <div className="flex items-center gap-2">
@@ -193,17 +273,91 @@ export default function RequestDetailsPage() {
             </div>
 
             {/* Buttons */}
-            <div className="mt-10 flex flex-col sm:flex-row gap-3">
-              <button className="w-full sm:w-auto px-6 py-2.5 rounded-lg bg-brand text-white font-medium hover:bg-brand-dark focus:outline-none focus:ring-2 focus:ring-brand/60 transition">
-                Volunteer for this request
-              </button>
-              <button className="w-full sm:w-auto px-6 py-2.5 rounded-lg border border-border text-text hover:bg-bg-alt transition">
-                Message requester
-              </button>
-            </div>
+            {!isOwner && (
+              <div className="mt-10 flex flex-col sm:flex-row gap-3">
+                <button
+                  onClick={() => {
+                    if (hasVolunteered) handleCancelVolunteer(request._id);
+                    else handleVolunteer(request._id);
+                  }}
+                  className={`w-full sm:w-auto px-6 py-2.5 rounded-lg font-medium focus:outline-none focus:ring-2 focus:ring-brand/60 transition ${
+                    hasVolunteered
+                      ? "bg-red-500 text-white hover:bg-red-600"
+                      : "bg-brand text-white hover:bg-brand-dark"
+                  }`}
+                >
+                  {hasVolunteered
+                    ? "Cancel Volunteer"
+                    : "Volunteer for this request"}
+                </button>
+
+                <button className="w-full sm:w-auto px-6 py-2.5 rounded-lg border border-border text-text hover:bg-bg-alt transition">
+                  Message requester
+                </button>
+              </div>
+            )}
           </div>
         </div>
 
+        {/* Volunteer List */}
+        {showVolunteers && (
+          <div className="mt-10">
+            <h2 className="text-lg sm:text-xl font-semibold mb-4 text-text flex items-center gap-2">
+              <Users size={18} className="text-brand" /> Volunteers
+            </h2>
+
+            {volunteersLoading ? (
+              <div className="flex items-center justify-center py-8 text-muted">
+                <Loader className="w-5 h-5 animate-spin text-brand" />
+              </div>
+            ) : volunteers.length === 0 ? (
+              <p className="text-sm text-muted">
+                No volunteers have joined this request yet.
+              </p>
+            ) : (
+              <ul className="space-y-4">
+                {volunteers.map((v) => (
+                  <li
+                    key={v._id}
+                    className="p-4 border border-border rounded-xl bg-bg-alt flex items-center justify-between"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-full bg-brand/10 flex items-center justify-center">
+                        <User className="text-brand w-5 h-5" />
+                      </div>
+                      <div>
+                        <p className="font-medium text-text">
+                          {v.user?.name || "Unnamed User"}
+                        </p>
+                        <p className="text-xs text-muted capitalize">
+                          Status: {v.status || "pending"}
+                        </p>
+                      </div>
+                    </div>
+
+                    {isOwner && (
+                      <div className="flex gap-2 flex-wrap">
+                        {ALLOWED_STATUSES.map((status) => (
+                          <button
+                            key={status}
+                            onClick={() => handleStatusChange(v._id, status)}
+                            className={`px-3 py-1 text-xs rounded-md border ${
+                              v.status === status
+                                ? "bg-brand text-white border-brand"
+                                : "text-text hover:bg-bg"
+                            }`}
+                          >
+                            {status}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
         {/* Similar Requests */}
         <div className="mt-12">
           <h2 className="text-lg sm:text-xl font-semibold mb-5 text-text flex items-center gap-2">
