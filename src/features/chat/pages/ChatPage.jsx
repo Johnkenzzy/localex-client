@@ -1,0 +1,45 @@
+import { useState } from "react";
+import ChatList from "../components/ChatList";
+import ChatWindow from "../components/ChatWindow";
+import { useAuthContext } from "../../auth/hooks/useAuth";
+
+export default function ChatPage() {
+  const [activeChat, setActiveChat] = useState(null);
+  const { user } = useAuthContext();
+
+  return (
+    <div className="flex h-[calc(100vh-4rem)] bg-gray-100 md:rounded-lg overflow-hidden">
+      {/* Chat List (hidden when chat is active on mobile) */}
+      <div
+        className={`${
+          activeChat ? "hidden md:block" : "block"
+        } md:w-1/3 w-full border-r border-gray-200 bg-white transition-all`}
+      >
+        <ChatList
+          onSelectChat={setActiveChat}
+          activeChatId={activeChat?._id}
+          currentUserId={user._id}
+        />
+      </div>
+
+      {/* Chat Window (hidden when no chat selected on mobile) */}
+      <div
+        className={`${
+          activeChat ? "block" : "hidden md:block"
+        } flex-1 transition-all`}
+      >
+        {activeChat ? (
+          <ChatWindow
+            chat={activeChat}
+            currentUser={user}
+            onBack={() => setActiveChat(null)}
+          />
+        ) : (
+          <div className="flex items-center justify-center h-full text-gray-500 text-sm">
+            Select a chat to start messaging
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
