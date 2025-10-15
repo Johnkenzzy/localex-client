@@ -188,32 +188,47 @@ export default function DashboardLayout() {
       {/* Main Layout */}
       <div className="flex flex-1 overflow-hidden">
         {/* Sidebar */}
-        <aside
-          className={`${
-            sidebarOpen ? "w-48" : "w-16"
-          } transition-all duration-300 border-r flex flex-col`}
-          style={{
-            backgroundColor: "var(--color-surface)",
-            borderColor: "var(--color-border)",
-          }}
-        >
-          <nav className="flex-1 p-3 space-y-1">
-            {navItems.map((item) => (
-              <Link
-                key={item.to}
-                to={item.to}
-                className={`flex items-center gap-3 p-2 rounded-lg transition-colors ${
-                  location.pathname === item.to
-                    ? "bg-brand text-white"
-                    : "hover:bg-brand/10"
-                }`}
-              >
-                {item.icon}
-                {sidebarOpen && <span>{item.label}</span>}
-              </Link>
-            ))}
-          </nav>
-        </aside>
+        <>
+          {/* Mobile overlay (click to close sidebar) */}
+          {sidebarOpen && (
+            <div
+              className="fixed inset-0 bg-black/40 z-20 md:hidden"
+              onClick={() => setSidebarOpen(false)}
+            ></div>
+          )}
+
+          <aside
+            className={`${
+              sidebarOpen
+                ? "translate-x-0"
+                : "-translate-x-full md:translate-x-0"
+            } ${sidebarOpen ? "w-48" : "w-16 md:w-16"} 
+    fixed md:static inset-y-0 left-0 z-30 
+    transition-all duration-300 border-r flex flex-col`}
+            style={{
+              backgroundColor: "var(--color-surface)",
+              borderColor: "var(--color-border)",
+            }}
+          >
+            <nav className="flex-1 p-3 space-y-1">
+              {navItems.map((item) => (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  onClick={() => setSidebarOpen(false)} // auto-close on mobile
+                  className={`flex items-center gap-3 p-2 rounded-lg transition-colors ${
+                    location.pathname === item.to
+                      ? "bg-brand text-white"
+                      : "hover:bg-brand/10"
+                  }`}
+                >
+                  {item.icon}
+                  {sidebarOpen && <span>{item.label}</span>}
+                </Link>
+              ))}
+            </nav>
+          </aside>
+        </>
 
         {/* Content */}
         <BackgroundMain>
