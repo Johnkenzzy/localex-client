@@ -113,7 +113,7 @@ export default function RequestDetailsPage() {
   const handleStatusChange = async (volunteerId, reqId, newStatus) => {
     try {
       await updateVolunteerStatus(volunteerId, reqId, newStatus);
-      await fetchVolunteers({ requestId: id });
+      await fetchVolunteers({ request: id });
     } catch (err) {
       console.error("Status update failed:", err);
       alert(err.message || "Failed to update volunteer status.");
@@ -302,7 +302,7 @@ export default function RequestDetailsPage() {
         {/* Volunteer List */}
         {showVolunteers && (
           <div className="mt-10">
-            <h2 className="text-lg sm:text-xl font-semibold mb-4 text-text flex items-center gap-2">
+            <h2 className="text-lg sm:text-xl font-semibold mb-4 text-text flex items-center gap-2 flex-wrap">
               <Users size={18} className="text-brand" /> Volunteers
             </h2>
 
@@ -319,29 +319,31 @@ export default function RequestDetailsPage() {
                 {volunteers.map((v) => (
                   <li
                     key={v._id}
-                    className="p-4 border border-border rounded-xl bg-bg-alt flex items-center justify-between"
+                    className="p-4 border border-border rounded-xl bg-bg-alt flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
                   >
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-brand/10 flex items-center justify-center">
+                    {/* Volunteer info */}
+                    <div className="flex items-center gap-3 flex-1 min-w-0">
+                      <div className="w-10 h-10 rounded-full bg-brand/10 flex items-center justify-center flex-shrink-0">
                         <User className="text-brand w-5 h-5" />
                       </div>
-                      <div>
-                        <p className="font-medium text-text">
+                      <div className="min-w-0">
+                        <p className="font-medium text-text truncate">
                           {v.user?.name || "Unnamed User"}
                         </p>
-                        <p className="text-xs text-muted capitalize">
+                        <p className="text-xs text-muted capitalize truncate">
                           Status: {v.status || "pending"}
                         </p>
                       </div>
                     </div>
 
+                    {/* Action buttons */}
                     {isOwner && (
-                      <div className="flex gap-2 flex-wrap">
+                      <div className="flex flex-wrap gap-2 w-full sm:w-auto">
                         {ALLOWED_STATUSES.map((status) => (
                           <button
                             key={status}
                             onClick={() => handleStatusChange(v._id, status)}
-                            className={`px-3 py-1 text-xs rounded-md border ${
+                            className={`px-3 py-1 text-xs rounded-md border flex-1 sm:flex-none text-center ${
                               v.status === status
                                 ? "bg-brand text-white border-brand"
                                 : "text-text hover:bg-bg"
