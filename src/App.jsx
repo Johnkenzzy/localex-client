@@ -17,6 +17,7 @@ import RequestCreatePage from "./features/request/pages/RequestCreatePage";
 import RequestEditPage from "./features/request/pages/RequestEditPage";
 import RequestDetailsPage from "./features/request/pages/RequestDetailsPage";
 import RequestExplorePage from "./features/request/pages/RequestsExplorePage";
+import ChatPage from "./features/chat/pages/ChatPage";
 
 
 export default function App() {
@@ -72,16 +73,10 @@ export default function App() {
                         🧭 Explore Requests
                       </a>
                       <a
-                        href="/requests/12345"
-                        className="px-4 py-2 rounded-md bg-gray-700 text-white hover:bg-gray-800"
-                      >
-                        🔍 View Request Details (example ID)
-                      </a>
-                      <a
-                        href="/requests/12345/edit"
+                        href="/chats"
                         className="px-4 py-2 rounded-md bg-yellow-500 text-white hover:bg-yellow-600"
                       >
-                        ✏️ Edit Request (example ID)
+                        ✏️ Go to chats
                       </a>
                     </div>
                   </div>
@@ -125,6 +120,14 @@ export default function App() {
               element={
                 <ProtectedRoute>
                   <RequestExplorePage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/chats/"
+              element={
+                <ProtectedRoute>
+                  <ChatPage />
                 </ProtectedRoute>
               }
             />
