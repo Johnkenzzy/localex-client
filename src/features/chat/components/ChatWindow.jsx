@@ -15,14 +15,17 @@ export default function ChatWindow({ chat, currentUser, onBack }) {
 
   // === Mark all unread messages as read on mount / new message ===
   useEffect(() => {
-    // console.log(chat);
-    if (!chat || !currentUser?._id) return;
-    const unreadExist = chat.unreadCounts[`${currentUser._id}`];
+    if (!currentUser?._id || !messages.length) return;
 
-    if (unreadExist) {
+    // Check if there are any unread messages for this user
+    const unreadMessages = messages.filter(
+      (m) => m.receiver?._id === currentUser._id && !m.read
+    );
+
+    if (unreadMessages.length > 0) {
       markManyRead(true, currentUser._id);
     }
-  }, [currentUser?._id, markManyRead, chat]);
+  }, [messages, currentUser?._id, markManyRead]);
 
   // === Handle Send ===
   const handleSend = async (e) => {

@@ -17,6 +17,7 @@ import useRequests from "../hooks/useRequests";
 import useVolunteers from "../../volunteer/hooks/useVolunteer";
 import { useAuthContext } from "../../auth/hooks/useAuth";
 import { ALLOWED_STATUSES } from "../../volunteer/constants";
+import { MessageButton } from "../components/MessageButton";
 
 export default function RequestDetailsPage() {
   const { id } = useParams();
@@ -291,9 +292,10 @@ export default function RequestDetailsPage() {
                     : "Volunteer for this request"}
                 </button>
 
-                <button className="w-full sm:w-auto px-6 py-2.5 rounded-lg border border-border text-text hover:bg-bg-alt transition">
+                {/* <button className="w-full sm:w-auto px-6 py-2.5 rounded-lg border border-border text-text hover:bg-bg-alt transition">
                   Message requester
-                </button>
+                </button> */}
+                <MessageButton receiverId={request.requester._id} btnText="Message Requester" />
               </div>
             )}
           </div>

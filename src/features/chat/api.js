@@ -20,7 +20,7 @@ export async function sendMessage({
   type = "text",
   attachments = [],
 }) {
-  const { data } = await API.post("/messages", {
+  const { data } = await API.post("/messages/send", {
     receiverId,
     content,
     chatId,
@@ -47,6 +47,11 @@ export async function markMessageRead(messageId) {
 
 export async function bulkMarkMessagesRead(chatId, read = true) {
   const { data } = await API.patch("/messages/read/bulk", { chatId, read });
+  return data;
+}
+
+export async function bulkMarkMessagesDelivered(chatId) {
+  const { data } = await API.patch("/messages/delivered/bulk", { chatId });
   return data;
 }
 

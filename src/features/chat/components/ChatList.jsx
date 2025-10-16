@@ -3,7 +3,9 @@ import {
   MagnifyingGlassIcon,
   // ArrowPathIcon,
 } from "@heroicons/react/24/outline";
+import { Check, CheckCheck, Clock } from "lucide-react";
 import useChatList from "../hooks/useChatList";
+import { bulkMarkMessagesDelivered } from "../api";
 
 // Utility to format times nicely (like WhatsApp)
 const formatTime = (isoString) => {
@@ -42,12 +44,23 @@ export default function ChatList({
 
   // Silent polling
   useEffect(() => {
-    let intervalId;
-
+    let intervalId = null;
+  
     const poll = async () => {
       try {
-        const result = await refetch({ silent: true }); // your hook should ignore loading UI
-        if (result?.data) setLocalChats(result.data);
+        const result = await refetch({ silent: true });
+        if (result?.data) {
+          const updatedChats = result.data;
+
+          // Mark as delivered for chats with unread messages
+          updatedChats.forEach(({ chat, unreadCount }) => {
+            if (unreadCount > 0) {
+              bulkMarkMessagesDelivered(chat._id).catch(console.error);
+            }
+          });
+
+          setLocalChats(updatedChats);
+        }
       } catch (e) {
         console.warn("Polling failed:", e);
       }
@@ -55,8 +68,9 @@ export default function ChatList({
 
     const startPolling = () => {
       if (!intervalId) {
-        poll(); // trigger immediately
+        poll();
         intervalId = setInterval(poll, 5000);
+
       }
     };
 
@@ -67,19 +81,25 @@ export default function ChatList({
       }
     };
 
+    // Start when mounted
     startPolling();
-    window.addEventListener("blur", stopPolling);
-    window.addEventListener("focus", startPolling);
-    document.addEventListener("visibilitychange", () => {
+
+    // Handle tab/browser visibility
+    const handleVisibility = () => {
       if (document.hidden) stopPolling();
       else startPolling();
-    });
+    };
 
+    window.addEventListener("blur", stopPolling);
+    window.addEventListener("focus", startPolling);
+    document.addEventListener("visibilitychange", handleVisibility);
+
+    // Cleanup when user leaves Chats or component unmounts
     return () => {
       stopPolling();
       window.removeEventListener("blur", stopPolling);
       // window.removeEventListener("focus", startPolling);
-      document.removeEventListener("visibilitychange", stopPolling);
+      document.removeEventListener("visibilitychange", handleVisibility);
     };
   }, [refetch]);
 
@@ -95,6 +115,18 @@ export default function ChatList({
         new Date(b.chat.updatedAt || 0) - new Date(a.chat.updatedAt || 0)
     );
   }, [localChats, search, currentUserId]);
+
+  const getStatusIcon = (msg, isMine) => {
+    if (!isMine) return null;
+
+    if (msg?.sending)
+      return <Clock className="w-3 h-3 text-gray-300 ml-1 inline" />;
+    if (msg?.read)
+      return <CheckCheck className="w-3 h-3 text-blue-400 ml-1 inline" />;
+    if (msg?.delivered)
+      return <CheckCheck className="w-3 h-3 text-gray-400 ml-1 inline" />;
+    return <Check className="w-3 h-3 text-gray-400 ml-1 inline" />;
+  };
 
   // Show loading only on first mount
   if (!firstLoadDone.current && isLoading)
@@ -146,6 +178,7 @@ export default function ChatList({
             (p) => p._id !== currentUserId
           );
           const isActive = activeChatId === chat._id;
+          const isMine = lastMessage?.sender?._id === currentUserId;
           const lastMessageTime = formatTime(lastMessage?.createdAt);
           const lastMessageContent =
             lastMessage?.type === "text"
@@ -184,9 +217,11 @@ export default function ChatList({
                   >
                     {partner?.name || "Unknown User"}
                   </h3>
-                  <span className="text-xs text-gray-400 ml-2 whitespace-nowrap">
-                    {lastMessageTime}
-                  </span>
+                  {/* Timestamp + status */}
+                  <div className="flex items-center gap-1 text-xs text-gray-400 ml-2 whitespace-nowrap">
+                    <span>{lastMessageTime}</span>
+                    {getStatusIcon(lastMessage, isMine)}
+                  </div>
                 </div>
                 <p
                   className={`text-sm truncate ${
