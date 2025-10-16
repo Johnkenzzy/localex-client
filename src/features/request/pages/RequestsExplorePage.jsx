@@ -6,6 +6,7 @@ import { timeAgo } from "../../../utils/utilities";
 import useVolunteers from "../../volunteer/hooks/useVolunteer";
 import toast from "react-hot-toast";
 import { getCurrentUser } from "../../auth/api";
+import { MessageButton } from "../components/MessageButton";
 
 export default function RequestExplorePage() {
   const {
@@ -480,12 +481,13 @@ export default function RequestExplorePage() {
                             : "Volunteer"}
                         </button>
 
-                        <Link
+                        {/* <Link
                           to={`/chats/new?to=${req.requester?._id}`}
                           className="flex-1 px-3 py-2 rounded-md bg-brand text-white text-center hover:bg-brand-dark transition"
                         >
                           Message
-                        </Link>
+                        </Link> */}
+                        <MessageButton receiverId={req.requester?._id} btnText="Message" />
                       </>
                     )}
                   </div>

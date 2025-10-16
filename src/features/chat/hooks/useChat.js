@@ -5,6 +5,7 @@ import {
   fetchMessages,
   sendMessage,
   bulkMarkMessagesRead,
+  bulkMarkMessagesDelivered,
   markMessageRead,
   deleteMessage,
 } from "../api";
@@ -71,6 +72,11 @@ export default function useChat(
         });
         const payload = data.data || data;
         const newMessages = payload.messages || [];
+
+        // Auto-mark as delivered (for receiver)
+        if (payload.unreadCount > 0) {
+          bulkMarkMessagesDelivered(chatId);
+        }
 
         setMessages((prev) =>
           reset ? newMessages : [...newMessages, ...prev]
@@ -172,6 +178,19 @@ export default function useChat(
     [chatId]
   );
 
+  // === MARK MANY DELIVERED ===
+  const handleMarkManyDelivered = useCallback(async () => {
+    try {
+      await bulkMarkMessagesDelivered(chatId);
+      setMessages((old) =>
+        old.map((m) => (m.delivered ? m : { ...m, delivered: true }))
+      );
+    } catch (err) {
+      console.error("Error marking messages as delivered:", err);
+      setError(err);
+    }
+  }, [chatId]);
+
   // === DELETE MESSAGE ===
   const handleDeleteMessage = useCallback(async (messageId) => {
     try {
@@ -212,6 +231,7 @@ export default function useChat(
     sendMessage: handleSendMessage,
     markMessageRead: handleMarkMessageRead,
     markManyRead: handleMarkManyRead,
+    markManyDelivered: handleMarkManyDelivered,
     deleteMessage: handleDeleteMessage,
     refetch,
     loadMore,

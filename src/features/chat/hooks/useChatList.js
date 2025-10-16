@@ -18,17 +18,22 @@ export default function useChatList() {
       setIsLoading(true);
       setError(null);
 
+      let result;
+
       // Only fetch if cache is stale or empty
       if (
         !cacheRef.current ||
         Date.now() - cacheRef.current.timestamp > 5 * 1000 // 5s stale time
       ) {
-        const result = await fetchChats();
+        result = await fetchChats();
         setChats(result);
         cacheRef.current = { data: result, timestamp: Date.now() };
       } else {
-        setChats(cacheRef.current.data);
+        result = cacheRef.current.data;
+        setChats(result);
       }
+
+      return { data: result };
     } catch (err) {
       setError(err);
     } finally {

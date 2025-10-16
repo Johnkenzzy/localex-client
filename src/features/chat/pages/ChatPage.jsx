@@ -1,11 +1,23 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import ChatList from "../components/ChatList";
 import ChatWindow from "../components/ChatWindow";
 import { useAuthContext } from "../../auth/hooks/useAuth";
+import { fetchChatById } from "../api";
 
 export default function ChatPage() {
   const [activeChat, setActiveChat] = useState(null);
   const { user } = useAuthContext();
+  const [searchParams] = useSearchParams();
+  const chatId = searchParams.get("chatId");
+
+  useEffect(() => {
+    if (chatId) {
+      fetchChatById(chatId)
+        .then((data) => setActiveChat(data.chat || data))
+        .catch((err) => console.error("Error loading chat:", err));
+    }
+  }, [chatId]);
 
   return (
     <div className="flex h-[calc(100vh-4rem)] bg-gray-100 md:rounded-lg overflow-hidden">
