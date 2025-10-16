@@ -20,12 +20,12 @@ export default function ChatPage() {
   }, [chatId]);
 
   return (
-    <div className="flex h-[calc(100vh-4rem)] bg-gray-100 md:rounded-lg overflow-hidden">
+    <div className="flex h-[calc(100vh-4rem)] bg-bg md:rounded-lg overflow-hidden border border-border transition-colors duration-300">
       {/* Chat List (hidden when chat is active on mobile) */}
       <div
         className={`${
           activeChat ? "hidden md:block" : "block"
-        } md:w-1/3 w-full border-r border-gray-200 bg-white transition-all`}
+        } md:w-1/3 w-full border-r border-border bg-bg transition-all`}
       >
         <ChatList
           onSelectChat={setActiveChat}
@@ -38,7 +38,7 @@ export default function ChatPage() {
       <div
         className={`${
           activeChat ? "block" : "hidden md:block"
-        } flex-1 transition-all`}
+        } flex-1 bg-bg transition-all`}
       >
         {activeChat ? (
           <ChatWindow
@@ -47,7 +47,7 @@ export default function ChatPage() {
             onBack={() => setActiveChat(null)}
           />
         ) : (
-          <div className="flex items-center justify-center h-full text-gray-500 text-sm">
+          <div className="flex items-center justify-center h-full text-muted text-sm">
             Select a chat to start messaging
           </div>
         )}
