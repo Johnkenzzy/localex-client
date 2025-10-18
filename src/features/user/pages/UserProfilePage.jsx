@@ -13,9 +13,11 @@ import {
 import { useAuthContext } from "../../auth/hooks/useAuth";
 import { timeAgo } from "../../../utils/utilities";
 import { getAddressFromCoords } from "../../../utils/utilities";
+import { useUser } from "../hooks/useUsers";
 
 export default function UserProfilePage() {
-  const { user } = useAuthContext();
+  const { user, setUser } = useAuthContext();
+  const { updateUserProfile, loading, error } = useUser();
   const [profile, setProfile] = useState(null);
   const [isEditing, setIsEditing] = useState(false);
   const [preview, setPreview] = useState(null);
@@ -45,21 +47,46 @@ export default function UserProfilePage() {
   }, [user]);
 
   const handleChange = (field, value) => {
-    setProfile((prev) => ({ ...prev, [field]: value }));
+    setProfile((prev) => {
+      if (field === "location") {
+        return {
+          ...prev,
+          location: {
+            ...prev.location,
+            ...value,
+          },
+        };
+      }
+      return { ...prev, [field]: value };
+    });
   };
 
   const handleAvatarChange = (e) => {
     const file = e.target.files[0];
     if (file) {
       setPreview(URL.createObjectURL(file));
-      // Ideally upload file here to backend or storage (optional)
+      // Firebase file upload storage here
     }
   };
 
   const handleSave = async () => {
-    // TODO: integrate with your update profile API
-    console.log("Saving profile:", profile);
-    setIsEditing(false);
+    try {
+      const updated = await updateUserProfile(profile);
+      const updatedData = updated.user || updated;
+
+      // Force full fresh copy from backend
+      setProfile({ ...updatedData });
+      console.log(profile);
+
+      // Also sync the global user context immediately
+      if (setUser) {
+        setUser((prev) => ({ ...prev, ...updatedData }));
+      }
+
+      setIsEditing(false);
+    } catch (err) {
+      console.error("Update failed:", err);
+    }
   };
 
   const handleUseMyLocation = () => {
@@ -110,15 +137,23 @@ export default function UserProfilePage() {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-6 gap-4">
         <h1 className="text-2xl font-bold text-text">My Profile</h1>
+        {error && (
+          <p className="text-red-500 text-sm mt-2 text-center">{error}</p>
+        )}
         <div className="flex gap-2">
           {isEditing ? (
             <>
               <button
                 onClick={handleSave}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg font-medium bg-green-600 text-white hover:bg-green-700 transition"
+                disabled={loading}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg font-medium bg-green-600 text-white hover:bg-green-700 transition disabled:opacity-70"
               >
-                <Save size={18} />
-                Save
+                {loading ? (
+                  <Loader2 size={18} className="animate-spin" />
+                ) : (
+                  <Save size={18} />
+                )}
+                {loading ? "Saving..." : "Save"}
               </button>
               <button
                 onClick={() => {
