@@ -19,6 +19,7 @@ import RequestDetailsPage from "./features/request/pages/RequestDetailsPage";
 import RequestExplorePage from "./features/request/pages/RequestsExplorePage";
 import ChatPage from "./features/chat/pages/ChatPage";
 import UserProfilePage from "./features/user/pages/UserProfilePage";
+import ViewUserProfilePage from "./features/user/pages/ViewUserProfile";
 
 
 export default function App() {
@@ -131,8 +132,24 @@ export default function App() {
                   <ChatPage />
                 </ProtectedRoute>
               }
-            />.
-            <Route path="/profile" element={<ProtectedRoute>< UserProfilePage /></ProtectedRoute>} />
+            />
+            .
+            <Route
+              path="/profile"
+              element={
+                <ProtectedRoute>
+                  <UserProfilePage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/users/:id"
+              element={
+                <ProtectedRoute>
+                  <ViewUserProfilePage />
+                </ProtectedRoute>
+              }
+            />
           </Route>
           {/* Public routes */}
           <Route element={<PublicLayout />}>

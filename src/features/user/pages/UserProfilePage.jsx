@@ -10,6 +10,7 @@ import {
   X,
   Loader2,
 } from "lucide-react";
+import axios from "axios";
 import { useAuthContext } from "../../auth/hooks/useAuth";
 import { timeAgo } from "../../../utils/utilities";
 import { getAddressFromCoords } from "../../../utils/utilities";
@@ -17,10 +18,11 @@ import { useUser } from "../hooks/useUsers";
 
 export default function UserProfilePage() {
   const { user, setUser } = useAuthContext();
-  const { updateUserProfile, loading, error } = useUser();
+  const { updateUserProfile, getAvatarUploadSignature, loading, setLoading, error } = useUser();
   const [profile, setProfile] = useState(null);
   const [isEditing, setIsEditing] = useState(false);
   const [preview, setPreview] = useState(null);
+  const [avatar, setAvatar] = useState();
   const [stats, setStats] = useState({
     requests: 0,
     volunteeredFor: 0,
@@ -63,29 +65,60 @@ export default function UserProfilePage() {
 
   const handleAvatarChange = (e) => {
     const file = e.target.files[0];
-    if (file) {
-      setPreview(URL.createObjectURL(file));
-      // Firebase file upload storage here
-    }
+    if (!file) return;
+
+    setPreview(URL.createObjectURL(file));
+    setAvatar(file);
   };
 
   const handleSave = async () => {
     try {
-      const updated = await updateUserProfile(profile);
-      const updatedData = updated.user || updated;
+      setLoading(true);
+      let avatarData = profile.avatar;
 
-      // Force full fresh copy from backend
-      setProfile({ ...updatedData });
-      console.log(profile);
+      // If a new file is selected (and not an existing URL)
+      if (avatar && avatar instanceof File) {
+        // Get signed upload parameters
+        const data = await getAvatarUploadSignature();
 
-      // Also sync the global user context immediately
-      if (setUser) {
-        setUser((prev) => ({ ...prev, ...updatedData }));
+        // Upload directly to Cloudinary
+        const formData = new FormData();
+        formData.append("file", avatar);
+        formData.append("api_key", data.apiKey);
+        formData.append("timestamp", data.timestamp);
+        formData.append("signature", data.signature);
+        formData.append("folder", data.folder);
+
+        const uploadRes = await axios.post(
+          `https://api.cloudinary.com/v1_1/${data.cloudName}/image/upload`,
+          formData,
+          { headers: { "Content-Type": "multipart/form-data" } }
+        );
+
+        avatarData = {
+          url: uploadRes.data.secure_url,
+          public_id: uploadRes.data.public_id,
+        };
       }
 
+      // Send updated user data to backend
+      const payload = {
+        ...profile,
+        avatar: avatarData,
+      };
+
+      const updated = await updateUserProfile(payload);
+      const updatedData = updated.user || updated;
+
+      // Sync state and context
+      setProfile({ ...updatedData });
+      if (setUser) setUser((prev) => ({ ...prev, ...updatedData }));
+
       setIsEditing(false);
-    } catch (err) {
-      console.error("Update failed:", err);
+    } catch {
+      alert("Failed to save profile.");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -183,9 +216,9 @@ export default function UserProfilePage() {
       <div className="card border border-border rounded-2xl shadow-sm bg-bg p-6 flex flex-col md:flex-row gap-6">
         {/* Avatar */}
         <div className="flex-shrink-0 flex justify-center md:justify-start relative">
-          {preview || profile.avatar ? (
+          {preview || profile.avatar.url ? (
             <img
-              src={preview || profile.avatar}
+              src={preview || profile.avatar.url}
               alt={profile.name}
               className="w-32 h-32 rounded-2xl object-cover border border-border shadow-sm"
             />
