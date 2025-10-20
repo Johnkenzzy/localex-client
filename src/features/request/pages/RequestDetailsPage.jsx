@@ -265,9 +265,14 @@ export default function RequestDetailsPage() {
                   <User className="text-brand w-5 h-5" />
                 </div>
                 <div>
-                  <p className="text-sm font-medium text-text">
+                  <button
+                    type="button"
+                    onClick={() => navigate(`/users/${request.requester?._id}`)}
+                    className="text-sm font-medium text-brand hover:underline hover:text-brand-dark transition bg-transparent border-none p-0 cursor-pointer"
+                    disabled={!request.requester?._id}
+                  >
                     {request.requester?.name || "Anonymous"}
-                  </p>
+                  </button>
                   <p className="text-xs text-muted">Requester</p>
                 </div>
               </div>
@@ -295,7 +300,10 @@ export default function RequestDetailsPage() {
                 {/* <button className="w-full sm:w-auto px-6 py-2.5 rounded-lg border border-border text-text hover:bg-bg-alt transition">
                   Message requester
                 </button> */}
-                <MessageButton receiverId={request.requester._id} btnText="Message Requester" />
+                <MessageButton
+                  receiverId={request.requester._id}
+                  btnText="Message Requester"
+                />
               </div>
             )}
           </div>
@@ -329,9 +337,16 @@ export default function RequestDetailsPage() {
                         <User className="text-brand w-5 h-5" />
                       </div>
                       <div className="min-w-0">
-                        <p className="font-medium text-text truncate">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            navigate(`/users/${v.user?._id}`)
+                          }
+                          className="text-sm font-medium text-brand hover:underline hover:text-brand-dark transition bg-transparent border-none p-0 cursor-pointer"
+                          disabled={!v.user?._id}
+                        >
                           {v.user?.name || "Unnamed User"}
-                        </p>
+                        </button>
                         <p className="text-xs text-muted capitalize truncate">
                           Status: {v.status || "pending"}
                         </p>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { updateProfile } from "../api"; // adjust path if needed
+import { updateProfile, getUploadSignature, getUserById } from "../api";
 // import { useAuthContext } from "../../auth/hooks/useAuth";
 
 export function useUser() {
@@ -28,12 +28,26 @@ export function useUser() {
       setLoading(false);
       throw err;
     }
+
   };
+
+  const getAvatarUploadSignature = async () => {
+    const data = await getUploadSignature();
+    return data;
+  };
+
+  const getUserProfileById = async (id) => {
+    const data = await getUserById(id);
+    return data;
+  }
 
   return {
     // user,
     // setUser,
     updateUserProfile,
+    getAvatarUploadSignature,
+    getUserProfileById,
+    setLoading,
     loading,
     error,
   };

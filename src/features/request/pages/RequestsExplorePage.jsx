@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import useRequests from "../hooks/useRequests";
 import { ALLOWED_CATEGORIES, ALLOWED_STATUSES } from "../constants";
 import { timeAgo } from "../../../utils/utilities";
@@ -18,6 +18,7 @@ export default function RequestExplorePage() {
     fetchRequests,
     fetchNearby,
   } = useRequests({ pageSize: 12 });
+  const navigate = useNavigate();
 
   // Filters
   const [search, setSearch] = useState("");
@@ -392,7 +393,15 @@ export default function RequestExplorePage() {
                   key={req._id || req.id}
                   className="card border border-border rounded-2xl shadow-sm p-5 flex flex-col justify-between bg-bg transition-colors"
                 >
-                  <Link to={`/requests/${req._id}`} className="flex-1 block">
+                  <div
+                    onClick={() => navigate(`/requests/${req._id}`)}
+                    className="flex-1 block cursor-pointer"
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") navigate(`/requests/${req._id}`);
+                    }}
+                  >
                     <h3 className="text-lg font-semibold text-text">
                       {req.title}
                     </h3>
@@ -439,9 +448,23 @@ export default function RequestExplorePage() {
                     )}
 
                     <div className="text-sm text-muted mt-2 space-y-1">
-                      <div>
-                        Posted by {req.requester?.name ?? "someone"} •{" "}
-                        {postedAgo}
+                      <div className="text-sm text-muted mt-1">
+                        Posted by{" "}
+                        {req.requester?._id ? (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation(); // prevent navigating to /requests/:id
+                              navigate(`/users/${req.requester._id}`);
+                            }}
+                            className="text-brand font-medium hover:underline hover:text-brand-dark transition bg-transparent border-none p-0"
+                          >
+                            {req.requester.name}
+                          </button>
+                        ) : (
+                          "someone"
+                        )}{" "}
+                        • {postedAgo}
                       </div>
                       <div
                         className="text-sm text-muted mt-1 truncate"
@@ -450,7 +473,7 @@ export default function RequestExplorePage() {
                         📍 {req.location?.address?.trim() || "Unknown location"}
                       </div>
                     </div>
-                  </Link>
+                  </div>
 
                   <div className="mt-4 flex gap-2">
                     {isMyRequest ? (
@@ -487,7 +510,10 @@ export default function RequestExplorePage() {
                         >
                           Message
                         </Link> */}
-                        <MessageButton receiverId={req.requester?._id} btnText="Message" />
+                        <MessageButton
+                          receiverId={req.requester?._id}
+                          btnText="Message"
+                        />
                       </>
                     )}
                   </div>
