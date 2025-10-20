@@ -6,7 +6,7 @@ export const updateProfile = async (payload) => {
 };
 
 export const getUploadSignature = async () => {
-  const { data } = await API.get("users/cloudinary-signature");
+  const { data } = await API.get("users/cloudinary/signature");
   return data;
 };
 
