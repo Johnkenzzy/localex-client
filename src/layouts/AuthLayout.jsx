@@ -73,14 +73,14 @@ export default function AuthLayout() {
       </div>
 
       <footer
-        className="text-center py-3 text-sm border-t"
+        className="border-t py-6 text-center text-sm"
         style={{
-          backgroundColor: "var(--color-surface)",
           borderColor: "var(--color-border)",
           color: "var(--color-text-muted)",
         }}
       >
-        © {new Date().getFullYear()} Local Needs Exchange
+        © {new Date().getFullYear()} <b>LocalEx</b> — Built with ❤️ for stronger
+        communities.
       </footer>
     </div>
   );

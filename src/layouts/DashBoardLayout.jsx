@@ -9,9 +9,12 @@ import {
   Sun,
   Moon,
   Home,
-  Users,
+  // Users,
   Settings,
   LogOut,
+  PlusCircle,
+  Compass,
+  ClipboardList,
 } from "lucide-react";
 import { useAuthContext } from "../features/auth/hooks/useAuth";
 import { useTheme } from "../layouts/useTheme";
@@ -47,14 +50,34 @@ export default function DashboardLayout() {
   }, [userMenuOpen]);
 
   const navItems = [
-    { to: "/dashboard", label: "Dashboard", icon: <Home className="w-5 h-5" /> },
-    { to: "/users", label: "Users", icon: <Users className="w-5 h-5" /> },
+    {
+      to: "/dashboard",
+      label: "Dashboard",
+      icon: <Home className="w-5 h-5" />,
+    },
+    {
+      to: "/requests/explore",
+      label: "Explore",
+      icon: <Compass className="w-5 h-5" />,
+    },
+    {
+      to: "/requests",
+      label: "My Requests",
+      icon: <ClipboardList className="w-5 h-5" />,
+    },
+    {
+      to: "/requests/new",
+      label: "New Request",
+      icon: <PlusCircle className="w-5 h-5" />,
+    },
+    { to: "/profile", label: "My Profile", icon: <User className="w-5 h-5" /> },
     {
       to: "/settings",
       label: "Settings",
       icon: <Settings className="w-5 h-5" />,
     },
   ];
+
 
   return (
     <div
@@ -238,14 +261,14 @@ export default function DashboardLayout() {
 
       {/* Footer */}
       <footer
-        className="text-center py-3 text-sm border-t"
+        className="border-t py-6 text-center text-sm"
         style={{
-          backgroundColor: "var(--color-surface)",
           borderColor: "var(--color-border)",
           color: "var(--color-text-muted)",
         }}
       >
-        © {new Date().getFullYear()} Local Needs Exchange
+        © {new Date().getFullYear()} <b>LocalEx</b> — Built with ❤️ for stronger
+        communities.
       </footer>
     </div>
   );
