@@ -15,6 +15,7 @@ import {
   PlusCircle,
   Compass,
   ClipboardList,
+  MessageSquare,
 } from "lucide-react";
 import { useAuthContext } from "../features/auth/hooks/useAuth";
 import { useTheme } from "../layouts/useTheme";
@@ -69,6 +70,11 @@ export default function DashboardLayout() {
       to: "/requests/new",
       label: "New Request",
       icon: <PlusCircle className="w-5 h-5" />,
+    },
+    {
+      to: "/chats",
+      label: "Chats",
+      icon: <MessageSquare className="w-5 h-5" />,
     },
     { to: "/profile", label: "My Profile", icon: <User className="w-5 h-5" /> },
     {

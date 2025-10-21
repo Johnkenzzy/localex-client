@@ -329,7 +329,7 @@ export default function RequestDetailsPage() {
                 {volunteers.map((v) => (
                   <li
                     key={v._id}
-                    className="p-4 border border-border rounded-xl bg-bg-alt flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
+                    className="card p-4 border border-border rounded-xl bg-bg-alt flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
                   >
                     {/* Volunteer info */}
                     <div className="flex items-center gap-3 flex-1 min-w-0">
@@ -399,7 +399,7 @@ export default function RequestDetailsPage() {
                   <div
                     key={req._id}
                     onClick={() => navigate(`/requests/${req._id}`)}
-                    className="cursor-pointer border border-border rounded-2xl p-5 bg-bg shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300"
+                    className="card cursor-pointer border border-border rounded-2xl p-5 bg-bg shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300"
                   >
                     <h3 className="font-semibold text-text truncate mb-1.5">
                       {req.title}

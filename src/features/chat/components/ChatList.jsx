@@ -132,7 +132,7 @@ export default function ChatList({
     return <div className="p-4 text-red-500">Failed to load chats 😢</div>;
 
   return (
-    <div className="flex flex-col h-full bg-bg shadow-sm border-r border-border transition-colors duration-300">
+    <div className="card flex flex-col h-full bg-bg shadow-sm border-r border-border transition-colors duration-300">
       {/* Header */}
       <div className="p-4 border-b border-border bg-bg-secondary sticky top-0 z-10">
         <div className="flex items-center justify-between mb-2">
@@ -188,9 +188,17 @@ export default function ChatList({
             >
               {/* Avatar */}
               <div className="relative w-11 h-11 flex-shrink-0">
-                <div className="w-11 h-11 rounded-full bg-gradient-to-br bg-brand hover:bg-brand-dark text-white flex items-center justify-center text-base font-semibold shadow-sm">
-                  {partner?.name?.charAt(0)?.toUpperCase() || "?"}
-                </div>
+                {partner?.avatar?.url ? (
+                  <img
+                    src={partner.avatar.url}
+                    alt={partner.name || "User"}
+                    className="w-11 h-11 rounded-full object-cover shadow-sm"
+                  />
+                ) : (
+                  <div className="w-11 h-11 rounded-full bg-gradient-to-br bg-brand hover:bg-brand-dark text-white flex items-center justify-center text-base font-semibold shadow-sm">
+                    {partner?.name?.charAt(0)?.toUpperCase() || "?"}
+                  </div>
+                )}
                 <span className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-white"></span>
               </div>
 

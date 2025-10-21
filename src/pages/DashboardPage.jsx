@@ -80,7 +80,7 @@ export default function UserDashboardPage() {
       </div>
 
       {/* Profile Card */}
-      <div className="bg-bg border border-border rounded-2xl shadow-sm p-6 flex flex-col sm:flex-row items-center gap-6 mb-10">
+      <div className="card bg-bg border border-border rounded-2xl shadow-sm p-6 flex flex-col sm:flex-row items-center gap-6 mb-10">
         {profile.avatar?.url ? (
           <img
             src={profile.avatar.url}
@@ -140,7 +140,7 @@ export default function UserDashboardPage() {
               <Link
                 key={req._id}
                 to={`/requests/${req._id}`}
-                className="bg-bg border border-border rounded-xl p-5 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all"
+                className="card bg-bg border border-border rounded-xl p-5 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all"
               >
                 <h3 className="font-medium text-text truncate mb-1.5">
                   {req.title}
@@ -171,7 +171,7 @@ export default function UserDashboardPage() {
               <Link
                 key={v.request?._id}
                 to={`/requests/${v.request?._id}`}
-                className="bg-bg border border-border rounded-xl p-5 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all"
+                className=" card bg-bg border border-border rounded-xl p-5 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all"
               >
                 <h3 className="font-medium text-text truncate mb-1.5">
                   {v.request?.title || "Untitled Request"}

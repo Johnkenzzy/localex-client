@@ -62,7 +62,7 @@ export default function ViewUserProfilePage() {
   return (
     <div className="max-w-5xl mx-auto p-6 transition-colors duration-300">
       {/* Profile Header */}
-      <div className="flex flex-col md:flex-row items-center md:items-start bg-bg border border-border rounded-2xl shadow-sm p-6">
+      <div className="card flex flex-col md:flex-row items-center md:items-start bg-bg border border-border rounded-2xl shadow-sm p-6">
         <div className="flex-shrink-0 relative">
           {user.avatar?.url ? (
             <img
@@ -116,7 +116,7 @@ export default function ViewUserProfilePage() {
               {requests.map((req) => (
                 <div
                   key={req._id}
-                  className="bg-bg border border-border rounded-xl shadow-sm hover:shadow-md transition p-5"
+                  className="card bg-bg border border-border rounded-xl shadow-sm hover:shadow-md transition p-5"
                 >
                   <Link key={req._id} to={`/requests/${req._id}`}>
                     <h3 className="font-semibold text-text text-lg mb-2">
