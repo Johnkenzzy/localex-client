@@ -10,6 +10,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import communityUrl from "../assets/community-help-transparent.png"
 
 export default function LandingPage() {
   motion;
@@ -121,13 +122,13 @@ export default function LandingPage() {
             >
               <div
                 aria-hidden="true"
-                className="absolute -top-6 -right-6 text-brand opacity-90"
+                className="absolute -top-6 -right-6 text-brand animate-pulse"
               >
                 <Sparkles size={48} />
               </div>
 
               <img
-                src="src/assets/community-help-transparent.png"
+                src={communityUrl || "src/assets/community-help-transparent.png"}
                 alt="Illustration of people helping each other in a community"
                 className="w-full rounded-3xl drop-shadow-2xl object-contain"
                 loading="lazy"
