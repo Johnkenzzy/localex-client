@@ -11,6 +11,7 @@ export default function RequestForm({
   initialValues = {},
   onSubmit,
   submitLabel = "Create Request",
+  formHeader = "Make A Request",
   submitting = false,
   serverError = null,
   showStatus = false,
@@ -140,10 +141,10 @@ export default function RequestForm({
       onSubmit={handleSubmit}
       className="bg-inherit text-inherit border border-gray-200 dark:border-gray-700 shadow-lg rounded-2xl p-6 max-w-2xl mx-auto transition-all duration-300"
     >
-      <h2 className="text-2xl font-semibold mb-1"> {submitLabel} </h2>
-      <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
+      <h2 className="text-2xl font-semibold mb-1"> {formHeader} </h2>
+      {/* <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
         Fill in the details to create your request.
-      </p>
+      </p> */}
 
       {(localError || serverError) && (
         <div className="bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300 p-3 rounded-lg mb-4 text-sm">

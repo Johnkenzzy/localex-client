@@ -21,7 +21,7 @@ export default function RequestCreatePage() {
 
   return (
     <div className="p-4">
-      <div className="max-w-3xl mx-auto">
+      <div className="card max-w-3xl mx-auto">
         <RequestForm
           initialValues={{}}
           onSubmit={handleCreate}

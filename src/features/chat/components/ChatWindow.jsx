@@ -56,7 +56,7 @@ export default function ChatWindow({ chat, currentUser, onBack }) {
   };
 
   return (
-    <div className="flex flex-col h-full bg-bg rounded-r-xl shadow-lg md:rounded-none md:shadow-none transition-colors duration-200">
+    <div className="card flex flex-col h-full bg-bg rounded-r-xl shadow-lg md:rounded-none md:shadow-none transition-colors duration-200">
       {/* Header */}
       <div className="border-b border-border bg-card px-4 py-3 flex items-center gap-3 sticky top-0 z-20 shadow-sm transition-colors duration-200">
         {/* Back (mobile only) */}
@@ -67,18 +67,43 @@ export default function ChatWindow({ chat, currentUser, onBack }) {
           <ArrowLeftIcon className="w-5 h-5 text-muted" />
         </button>
 
-        <img
-          src={chat.avatar || "/default-avatar.png"}
-          alt={chat.name}
-          className="w-10 h-10 rounded-full object-cover border border-border"
-        />
+        {/* Partner Avatar */}
+        {(() => {
+          const partner = chat.participants?.find(
+            (p) => p._id !== currentUser?._id
+          );
 
+          return (
+            <div className="relative w-10 h-10 flex-shrink-0">
+              {partner?.avatar?.url ? (
+                <img
+                  src={partner.avatar.url}
+                  alt={partner.name || "User"}
+                  className="w-10 h-10 rounded-full object-cover border border-border shadow-sm"
+                />
+              ) : (
+                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-brand to-brand-dark text-white flex items-center justify-center text-sm font-semibold shadow-sm">
+                  {partner?.name?.charAt(0)?.toUpperCase() || "?"}
+                </div>
+              )}
+              {partner?.isOnline && (
+                <span className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-white"></span>
+              )}
+            </div>
+          );
+        })()}
+
+        {/* Partner Info */}
         <div>
           <h2 className="font-semibold text-base text-text">
-            {chat.name || "Chat"}
+            {chat.participants?.find((p) => p._id !== currentUser?._id)?.name ||
+              "Chat"}
           </h2>
           <p className="text-xs text-muted">
-            {chat.isOnline ? "Online" : "Offline"}
+            {chat.participants?.find((p) => p._id !== currentUser?._id)
+              ?.isOnline
+              ? "Online"
+              : "Offline"}
           </p>
         </div>
       </div>

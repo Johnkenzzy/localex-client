@@ -47,7 +47,7 @@ export default function ChatPage() {
             onBack={() => setActiveChat(null)}
           />
         ) : (
-          <div className="flex items-center justify-center h-full text-muted text-sm">
+          <div className="card flex items-center justify-center h-full text-muted text-sm">
             Select a chat to start messaging
           </div>
         )}

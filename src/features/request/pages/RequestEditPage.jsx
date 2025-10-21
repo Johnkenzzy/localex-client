@@ -65,11 +65,12 @@ export default function RequestEditPage() {
 
   return (
     <div className="p-4">
-      <div className="max-w-3xl mx-auto">
+      <div className="card max-w-3xl mx-auto">
         <RequestForm
           initialValues={initial}
           onSubmit={handleUpdate}
           submitLabel="Save Changes"
+          formHeader="Edit Request"
           submitting={loading}
           serverError={hookError || formError}
           showStatus={true}
