@@ -20,6 +20,8 @@ import RequestExplorePage from "./features/request/pages/RequestsExplorePage";
 import ChatPage from "./features/chat/pages/ChatPage";
 import UserProfilePage from "./features/user/pages/UserProfilePage";
 import ViewUserProfilePage from "./features/user/pages/ViewUserProfile";
+import UserDashboardPage from "./pages/DashboardPage";
+import LandingPage from "./pages/LandingPage";
 
 
 export default function App() {
@@ -49,39 +51,7 @@ export default function App() {
               path="/dashboard"
               element={
                 <ProtectedRoute>
-                  <div className="p-6 space-y-4">
-                    <h1 className="text-2xl font-semibold">Dashboard</h1>
-                    <p className="text-gray-600">
-                      Quick access to request management pages:
-                    </p>
-
-                    <div className="flex flex-col gap-2">
-                      <a
-                        href="/requests"
-                        className="px-4 py-2 rounded-md bg-blue-600 text-white hover:bg-blue-700"
-                      >
-                        📋 View All Requests
-                      </a>
-                      <a
-                        href="/requests/new"
-                        className="px-4 py-2 rounded-md bg-green-600 text-white hover:bg-green-700"
-                      >
-                        ➕ Create New Request
-                      </a>
-                      <a
-                        href="/requests/explore"
-                        className="px-4 py-2 rounded-md bg-purple-600 text-white hover:bg-purple-700"
-                      >
-                        🧭 Explore Requests
-                      </a>
-                      <a
-                        href="/chats"
-                        className="px-4 py-2 rounded-md bg-yellow-500 text-white hover:bg-yellow-600"
-                      >
-                        ✏️ Go to chats
-                      </a>
-                    </div>
-                  </div>
+                  <UserDashboardPage />
                 </ProtectedRoute>
               }
             />
@@ -156,11 +126,7 @@ export default function App() {
             {/* Example index root */}
             <Route
               index
-              element={
-                <div className="p-4">
-                  Welcome To Local Needs Exchange Platform Home
-                </div>
-              }
+              element={ <LandingPage /> }
             />
           </Route>
         </Routes>

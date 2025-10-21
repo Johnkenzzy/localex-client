@@ -29,6 +29,8 @@
   
 }
 
+
+
 /* Dark mode variables */
 :root.dark {
   /* Brand adjusts slightly in dark mode for better contrast */
@@ -106,6 +108,16 @@
 
 .animate-pulse-slower {
   animation: pulse-slower 12s ease-in-out infinite;
+}
+
+@keyframes gradient-move {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+.animate-gradient {
+  background-size: 200% 200%;
+  animation: gradient-move 6s ease infinite;
 }
 
 /* ===== COMPONENTS ===== */
