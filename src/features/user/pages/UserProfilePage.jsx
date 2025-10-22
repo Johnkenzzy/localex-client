@@ -74,7 +74,7 @@ export default function UserProfilePage() {
   const handleSave = async () => {
     try {
       setLoading(true);
-      let avatarData = profile.avatar;
+      let avatarData = profile.avatar || { url: "", public_id: "" };
 
       // If a new file is selected (and not an existing URL)
       if (avatar && avatar instanceof File) {
@@ -101,19 +101,31 @@ export default function UserProfilePage() {
         };
       }
 
-      // Send updated user data to backend
+      // Ensure avatarData only sent if valid
+      if (avatarData && (!avatarData.url || !avatarData.public_id)) {
+        avatarData = undefined;
+      }
+
       const payload = {
-        ...profile,
+        name: profile.name?.trim(),
+        bio: profile.bio?.trim() || undefined,
+        location: profile.location?.address
+          ? {
+              type: "Point",
+              coordinates: profile.location.coordinates || [0, 0],
+              address: profile.location.address,
+            }
+          : undefined,
         avatar: avatarData,
       };
+
+      console.log("Payload being sent:", payload);
 
       const updated = await updateUserProfile(payload);
       const updatedData = updated.user || updated;
 
-      // Sync state and context
       setProfile({ ...updatedData });
       if (setUser) setUser((prev) => ({ ...prev, ...updatedData }));
-
       setIsEditing(false);
     } catch {
       alert("Failed to save profile.");
