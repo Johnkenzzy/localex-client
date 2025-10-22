@@ -61,7 +61,6 @@ export const googleLogin = async () => {
 // Get current user
 export const getCurrentUser = async () => {
   const { data } = await API.get("/users/me");
-  console.log(data);
   return data.data || data;
 };
 

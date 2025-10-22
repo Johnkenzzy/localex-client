@@ -128,7 +128,9 @@ export default function LandingPage() {
               </div>
 
               <img
-                src={communityUrl || "src/assets/community-help-transparent.png"}
+                src={
+                  communityUrl || "src/assets/community-help-transparent.png"
+                }
                 alt="Illustration of people helping each other in a community"
                 className="w-full rounded-3xl drop-shadow-2xl object-contain"
                 loading="lazy"
@@ -310,19 +312,19 @@ export default function LandingPage() {
           <div className="grid gap-6 md:grid-cols-3">
             {[
               {
-                name: "Ada U.",
+                name: "Ada Umeh",
                 quote:
                   "LocalEx helped me find volunteers after a local flood — the kindness was overwhelming.",
                 rating: 5,
               },
               {
-                name: "Emeka O.",
+                name: "Hayatu Salisu",
                 quote:
                   "I use LocalEx to offer free tutoring in my neighborhood. It’s rewarding and simple!",
                 rating: 5,
               },
               {
-                name: "Chika N.",
+                name: "Tofunmi Ola",
                 quote:
                   "A beautiful way to meet people who genuinely care about community.",
                 rating: 5,
@@ -370,7 +372,7 @@ export default function LandingPage() {
             className="text-3xl md:text-4xl font-extrabold mb-4"
             style={{ color: "var(--color-text)" }}
           >
-            Join the LocalEx Movement 🌱
+            Join the <span className="text-brand">LocalEx</span> Movement 🌱
           </motion.h2>
 
           <p className="text-base text-[var(--color-text-muted)] mb-8 leading-relaxed max-w-2xl mx-auto">
