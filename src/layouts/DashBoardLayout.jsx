@@ -244,7 +244,7 @@ export default function DashboardLayout() {
                 <Link
                   key={item.to}
                   to={item.to}
-                  onClick={() => setSidebarOpen(false)} // auto-close on mobile
+                  onClick={() => setSidebarOpen(false)}
                   className={`flex items-center gap-3 p-2 rounded-lg transition-colors ${
                     location.pathname === item.to
                       ? "bg-brand text-white"
@@ -260,9 +260,15 @@ export default function DashboardLayout() {
         </>
 
         {/* Content */}
-        <BackgroundMain>
-          <Outlet />
-        </BackgroundMain>
+        <div
+          className={`flex-1 overflow-hidden ${
+            location.pathname.startsWith("/chats") ? "p-0" : "p-4"
+          }`}
+        >
+          <BackgroundMain>
+            <Outlet />
+          </BackgroundMain>
+        </div>
       </div>
 
       {/* Footer */}

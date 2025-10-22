@@ -20,37 +20,41 @@ export default function ChatPage() {
   }, [chatId]);
 
   return (
-    <div className="flex h-[calc(100vh-4rem)] bg-bg md:rounded-lg overflow-hidden border border-border transition-colors duration-300">
-      {/* Chat List (hidden when chat is active on mobile) */}
-      <div
-        className={`${
-          activeChat ? "hidden md:block" : "block"
-        } md:w-1/3 w-full border-r border-border bg-bg transition-all`}
-      >
-        <ChatList
-          onSelectChat={setActiveChat}
-          activeChatId={activeChat?._id}
-          currentUserId={user._id}
-        />
-      </div>
-
-      {/* Chat Window (hidden when no chat selected on mobile) */}
-      <div
-        className={`${
-          activeChat ? "block" : "hidden md:block"
-        } flex-1 bg-bg transition-all`}
-      >
-        {activeChat ? (
-          <ChatWindow
-            chat={activeChat}
-            currentUser={user}
-            onBack={() => setActiveChat(null)}
-          />
-        ) : (
-          <div className="card flex items-center justify-center h-full text-muted text-sm">
-            Select a chat to start messaging
+    <div className="flex flex-col w-full h-[calc(85vh-4rem)] md:rounded-lg border border-border bg-bg overflow-hidden transition-all duration-300">
+      <div className="flex flex-1 h-full">
+        {/* Chat List */}
+        <div
+          className={`${
+            activeChat ? "hidden md:flex" : "flex"
+          } flex-col w-full md:w-1/3 border-r border-border bg-bg`}
+        >
+          <div className="flex-1 overflow-y-auto">
+            <ChatList
+              onSelectChat={setActiveChat}
+              activeChatId={activeChat?._id}
+              currentUserId={user._id}
+            />
           </div>
-        )}
+        </div>
+
+        {/* Chat Window */}
+        <div
+          className={`${
+            activeChat ? "flex" : "hidden md:flex"
+          } flex-1 flex-col bg-bg`}
+        >
+          {activeChat ? (
+            <ChatWindow
+              chat={activeChat}
+              currentUser={user}
+              onBack={() => setActiveChat(null)}
+            />
+          ) : (
+            <div className="flex items-center justify-center w-full h-full text-muted text-sm">
+              Select a chat to start messaging
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
