@@ -22,6 +22,7 @@ import UserProfilePage from "./features/user/pages/UserProfilePage";
 import ViewUserProfilePage from "./features/user/pages/ViewUserProfile";
 import UserDashboardPage from "./pages/DashboardPage";
 import LandingPage from "./pages/LandingPage";
+import RedirectIfAuthenticated from "./components/RedirectIfAuthenticated";
 
 
 export default function App() {
@@ -126,7 +127,10 @@ export default function App() {
             {/* Example index root */}
             <Route
               index
-              element={ <LandingPage /> }
+              element={
+                <RedirectIfAuthenticated>
+                  <LandingPage />
+                </RedirectIfAuthenticated >}
             />
           </Route>
         </Routes>

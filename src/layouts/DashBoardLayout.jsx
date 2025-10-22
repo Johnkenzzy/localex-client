@@ -77,11 +77,11 @@ export default function DashboardLayout() {
       icon: <MessageSquare className="w-5 h-5" />,
     },
     { to: "/profile", label: "My Profile", icon: <User className="w-5 h-5" /> },
-    {
-      to: "/settings",
-      label: "Settings",
-      icon: <Settings className="w-5 h-5" />,
-    },
+    // {
+    //   to: "/settings",
+    //   label: "Settings",
+    //   icon: <Settings className="w-5 h-5" />,
+    // },
   ];
 
 
@@ -178,12 +178,12 @@ export default function DashboardLayout() {
                   >
                     Profile
                   </Link>
-                  <Link
+                  {/* <Link
                     to="/settings"
                     className="block px-4 py-2 text-sm hover:bg-brand/10"
                   >
                     Settings
-                  </Link>
+                  </Link> */}
                   <hr style={{ borderColor: "var(--color-border)" }} />
                   <button
                     onClick={handleLogout}
