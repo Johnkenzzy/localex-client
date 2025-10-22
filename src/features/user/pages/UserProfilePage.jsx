@@ -119,8 +119,6 @@ export default function UserProfilePage() {
         avatar: avatarData,
       };
 
-      console.log("Payload being sent:", payload);
-
       const updated = await updateUserProfile(payload);
       const updatedData = updated.user || updated;
 
